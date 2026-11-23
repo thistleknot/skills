@@ -10,6 +10,8 @@ description: >-
   Sphinx documentation or claim prose-to-working-code generation without evidence.
 ---
 
+> **Diagrams route through the diagram skill first.** Load it for layout, routing, style, and the verification gate; this skill supplies the content.
+
 # Sphinx DFP SDD
 
 ## CURRENT contract

@@ -125,6 +125,7 @@
 - [[.skills/mlflow/SKILL.md|mlflow]]
 - [[.skills/mmr-dst/SKILL.md|mmr-dst]]
 - [[.skills/model-interoperability/SKILL.md|model-interoperability]]
+- [[.skills/model-contention-backoff/SKILL.md|model-contention-backoff]]
 - [[.skills/model-size-reduction/SKILL.md|model-size-reduction]]
 - [[.skills/mouse-model-testing/SKILL.md|mouse-model-testing]]
 - [[.skills/multi-agent-coordination/SKILL.md|multi-agent-coordination]]

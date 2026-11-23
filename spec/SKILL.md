@@ -34,6 +34,11 @@ metadata:
 
 ## Seam with the other two spec skills
 
+For a harness-tracked workflow, follow the shared deliverables contract at
+`~/.harness/sdd-deliverables-contract.md`. Keep the notation and artifact
+content rules below; use the `spec` profile to validate ordered handoffs,
+required outputs, review receipts, and resume hashes.
+
 This skill owns **notation** — how a spec is written. It does not own a
 lifecycle. Pick by substrate:
 
@@ -109,11 +114,11 @@ Flat statements, one behavior each. Conditional headers use reserved EARS
 keywords with exact semantics — never invent others:
 
 ```
-While <precondition>: <response>          # state-driven
-When <trigger>: <response>                # event-driven
-If <unwanted condition>: <response>       # error handling
-Where <optional feature>: <response>      # feature-gated
-While <precondition>, When <trigger>: <response>   # Complex form
+While <precondition>, the system shall <response>.          # state-driven
+When <trigger>, the system shall <response>.                # event-driven
+If <unwanted condition>, then the system shall <response>.  # error handling
+Where <optional feature>, the system shall <response>.      # feature-gated
+While <precondition>, when <trigger>, the system shall <response>.  # Complex form
 ```
 
 Ubiquitous (unconditional) requirements take no header. Strength keywords on
@@ -682,3 +687,19 @@ required.
 drafted or updated, the spec is validated, the code matches the spec, acceptance
 tests trace back to the spec, and any rendered or cataloged artifact the workflow
 requires is reconciled.
+
+## AI Unified Process: current `.specs` layout
+
+The `specs` orchestration skill owns the project lifecycle and paths; this skill owns notation. Retrieve the specialist rules before authoring each artifact.
+
+| Path | Artifact | Gate |
+|---|---|---|
+| `.specs/reqs/requirements.db` | SQLite requirements registry | First authored artifact; query back before continuing |
+| `.specs/reqs/interpretations.md` | Decisions where intent is derivable | Record interpretation and evidence |
+| `.specs/use_cases/business_use_cases/` | Stakeholder goals and outcomes | Requirements exist |
+| `.specs/model/entity_model/` | Entities, attributes, relationships | Requirements and business use cases exist |
+| `.specs/use_cases/system_use_cases/` | Actor-system interactions and errors | Entity model exists |
+| `.specs/model/diagrams/` | Functional diagram sources and renders | System use cases exist |
+| `.specs/tasks/` | Downstream implementation tasks | Design artifacts pass validation |
+
+Order: requirements -> business use cases -> entity model -> system use cases -> functional diagrams -> tasks. Do not populate a later folder until its predecessor gate passes. Detailed artifacts remain files; Specs MCP indexes their IDs, types, and paths. See [the superseded layout and rationale](references/legacy-aiup-layout-2026-11-14.md) only when interpreting older projects.

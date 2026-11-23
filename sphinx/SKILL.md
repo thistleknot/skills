@@ -3,6 +3,8 @@ name: sphinx
 description: Create source-grounded Sphinx and Sphinx-Needs architecture pages, including functional diagrams derived from pyreverse, code2flow, pycallgraph, and graphifyy/graphify traces. Apply ELK-informed layered layout conventions to Graphviz diagrams so node ranks and arrow routes stay readable; verify rendered HTML and graph edges.
 ---
 
+> **Diagrams route through the diagram skill first.** Load it for layout, routing, style, and the verification gate; this skill supplies the content.
+
 # Sphinx architecture diagrams
 
 Use this skill when the requested document combines architecture structure with execution flow: entities such as components and artifacts, connected by the actual handoffs that run through a system. The goal is a readable, source-backed Sphinx page that explains both what the parts are and how data or control moves between them.

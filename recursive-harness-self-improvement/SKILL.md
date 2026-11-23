@@ -19,11 +19,14 @@ route: agentic_kg_memory (digest + triplets), skill-wiki (procedural delta below
 
 ## Current implementation disposition
 
-CURRENT 2026-10-24: the offline-first runner is implemented in ~/.harness/eval/rsi.
-It supports mine, dry/default run, explicit budgeted execute, verdict, decisions,
-and acceptance-gated promotion/export. Implementation is not an effectiveness
-result; no model campaign has run. Memory uses the scoped caller contract in
-agent-long-term-memory. Prior literature findings below remain supporting evidence.
+CURRENT 2026-11-19: the reference workflow is integrated with the existing
+offline-first runner in ~/.harness/eval/rsi and requirements R13-R16, R31-R33
+in ~/.harness/docs/playbooks/memory-and-harness-integration.md. The runner supports
+mine, dry/default run, explicit budgeted execute, verdict, decisions, and
+acceptance-gated promotion/export. This integration does not establish effectiveness;
+no model campaign has run. The prior CURRENT status is preserved in
+[HISTORY-2026-11-19.md](HISTORY-2026-11-19.md). Memory uses the scoped caller contract
+in agent-long-term-memory.
 
 ## 1. Question
 
@@ -146,6 +149,29 @@ run harness -> collect traces + outcomes
 
 Retrieved context (graph RAG): Harness 2, Self-Harness, RRSI baselines, Code as Agent Harness, The Last AI Built by Humans, harness learning, NLAH, Harness-Zero.
 Web-filled gaps: Meta-Harness (arXiv 2603.28052), AHE (2604.25850), RRSI (2609.24972), DGM (2505.22954), Hyperagents (2603.19461), Gated Semantic QD (2607.13683), DarwinX (2608.07545). Source tiers: retrieved-context findings are [observed] at retrieved-chunk tier; web-filled findings are [observed] at fetched-summary tier (small-model summaries of abstracts/full text), not primary text. Section 2a loop and section 5 lessons are [inferred] syntheses. Not independently replicated.
+
+## Procedure: reference classification and candidate set
+
+Before comparing an improvement method, fill every field and write `not reported`
+where the evidence does not say:
+
+| Object | Stage | Labels needed | Streaming | Scaling | Improver changes itself |
+|---|---|---|---|---|---|
+| prompt / workflow / executable harness / weights | offline / test-time / both | yes / no / not reported | yes / no / not reported | parallel / sequential / not reported | yes / no / not reported |
+
+Propose two or three behaviorally distinct hypotheses from different lenses,
+including one opposing the obvious edit. Probe each separately against the same
+matched control and frozen evaluator. This proposal set does not override the
+one-hypothesis-per-candidate rule in R4. Compose only individually passing edits;
+if a composition combines independent hypotheses, treat it as a new candidate and
+re-probe the combination before promotion. Optional retention, improver updates,
+regularization, and task synthesis remain off unless an explicit measurement promotes
+them; no optional stage can bypass the existing held-out, acceptance, or promotion
+gates.
+
+The local runner implements measurement and promotion; it does not generate the
+proposal set or automate optional meta-stages. Record those steps in the candidate
+contract and round evidence rather than treating missing automation as measured gain.
 
 ## Procedure: harness-evolution gate
 

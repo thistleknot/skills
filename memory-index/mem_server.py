@@ -1,7 +1,7 @@
 """| Stage | Mechanism | Contract |
 | CAPTURE | Append raw evidence to incumbent SQLite volleys | [mandatory] R1-R3 |
 | RECALL | Authorize scope, BM25 rank and open bounded source spans | [mandatory] R4-R8 |
-| SERVE | Expose original and scoped tools through stateless MCP | [mandatory] R17 |
+| SERVE | Expose scoped memory tools through stateless MCP with effect-accurate annotations | [mandatory] R17, R30 |
 
 Spec: ~/.harness/docs/playbooks/memory-and-harness-integration.md.
 CLOSED: recall-triggered promotion, semantic-only default, basename authorization.
@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 from starlette.responses import JSONResponse
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 import conversation_store as convstore
 sys.path.insert(0, str(Path.home() / '.harness'))
@@ -40,6 +41,21 @@ PROMOTE_AT = 3
 HIT_MIN_SCORE = 0.6
 MAX_WHOLE_CHARS = 6000
 CHUNK_TARGET_CHARS = 4000
+READ_ONLY_TOOL_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    openWorldHint=False,
+)
+NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    openWorldHint=False,
+)
+DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=True,
+    openWorldHint=False,
+)
 
 # --- FastMCP ----------------------------------------------------------------
 
@@ -127,8 +143,8 @@ def memory_files(mem_dir: Path) -> list[Path]:
 # --- MCP Tools --------------------------------------------------------------
 
 
-@mcp.tool()
-def search_memory(query: str, k: int = 5, type: str | None = None, workspace_root: str | None = None,
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
+def search_memory(query: str, workspace_root: str = '', workspace: str = '', k: int = 5, type: str | None = None,
                   session_id: str = '', scope: str = 'project_shared', dense: bool = False) -> str:
     """Search scoped evidence; pass workspace_root/session_id and open hits before citing.
 
@@ -138,6 +154,7 @@ def search_memory(query: str, k: int = 5, type: str | None = None, workspace_roo
     Assert: no authorized evidence means abstain, not invent an answer.
     """
     conn = _get_conv_conn()
+    workspace_root = workspace_root or workspace
     context = dict(workspace_root=workspace_root, session_id=session_id, scope=scope)
     hits = convstore.search_records(conn, query, k=k, mtype=type, **context)
     if dense:
@@ -163,9 +180,9 @@ def search_memory(query: str, k: int = 5, type: str | None = None, workspace_roo
     return '\n\n'.join(lines) or '(no authorized matches; abstain or refine query)'
 
 
-@mcp.tool()
-def log_memory(content: str, scope: str = 'project', repo: str | None = None, type: str = 'reference',
-               workspace_root: str | None = None, session_id: str = '', harness_id: str = 'mcp',
+@mcp.tool(annotations=NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
+def log_memory(content: str, workspace_root: str = '', workspace: str = '', scope: str = 'project', repo: str | None = None,
+               type: str = 'reference', session_id: str = '', harness_id: str = 'mcp',
                source_ref: str = '', origin: str = 'dialogue', epistemic: str = 'inferred',
                memory_function: str = 'factual') -> str:
     """Record scoped evidence; repo/local remain compatibility aliases.
@@ -179,15 +196,16 @@ def log_memory(content: str, scope: str = 'project', repo: str | None = None, ty
         raise ValueError('invalid memory type')
     if repo and workspace_root and convstore.project_identity(repo) != convstore.project_identity(workspace_root):
         raise ValueError('repo and workspace_root identify different projects')
+    workspace_root = workspace_root or workspace or repo
     mid = convstore.write_record(_get_conv_conn(), 'log-' + content_hash(content)[:16], content,
-        mtype=type, description=' '.join(content.split())[:100], workspace_root=workspace_root or repo,
+        mtype=type, description=' '.join(content.split())[:100], workspace_root=workspace_root,
         scope=scope, session_id=session_id, harness_id=harness_id, source_ref=source_ref,
         origin=origin, epistemic=epistemic, memory_function=memory_function)
     return f'Logged {mid}; explicit outcome evidence, not recall count, governs promotion.'
 
 
-@mcp.tool()
-def add_memory(name: str, type: str, description: str, body: str, workspace_root: str | None = None,
+@mcp.tool(annotations=NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
+def add_memory(name: str, type: str, description: str, body: str, workspace_root: str = '', workspace: str = '',
                session_id: str = '', scope: str = 'project', harness_id: str = 'mcp',
                source_ref: str = '', origin: str = 'dialogue', epistemic: str = 'inferred',
                memory_function: str = 'factual') -> str:
@@ -200,6 +218,7 @@ def add_memory(name: str, type: str, description: str, body: str, workspace_root
     """
     if type not in ALLOWED_TYPES:
         raise ValueError('invalid memory type')
+    workspace_root = workspace_root or workspace
     mid = convstore.write_record(_get_conv_conn(), name, description if body == '-' else body,
         mtype=type, description=description, workspace_root=workspace_root, session_id=session_id,
         scope=scope, harness_id=harness_id, source_ref=source_ref, origin=origin,
@@ -207,7 +226,7 @@ def add_memory(name: str, type: str, description: str, body: str, workspace_root
     return f'Added durable memory {mid}'
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
 def index_memory(dense: bool = False, include_legacy_vectors: bool = False) -> str:
     """Snapshot legacy sources without rewriting originals or guessing their project.
 
@@ -294,22 +313,22 @@ def _get_conv_conn():
     return _conv_conn
 
 
-@mcp.tool()
+@mcp.tool(annotations=NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
 def append_volley(role: str, content: str, harness_id: str, project_slug: str, session_id: str,
-                  provider_meta_hash: str | None = None, workspace_root: str | None = None) -> str:
+                  workspace_root: str = '', workspace: str = '', provider_meta_hash: str | None = None) -> str:
     """Require: caller workspace; Guarantee: raw conversation keyed by canonical identity, not display slug."""
-    identity = convstore.project_identity(workspace_root or '')
+    identity = convstore.project_identity(workspace_root or workspace or '')
     v = convstore.append_volley(_get_conv_conn(), harness_id, identity, session_id, role, content, provider_meta_hash)
     if v is None:
         raise RuntimeError('raw capture failed')
     return f'Appended {v.volley_id} (project={identity})'
 
 
-@mcp.tool()
-def get_hot_window(harness_id: str, project_slug: str, limit: int = 13,
-                   workspace_root: str | None = None, session_id: str = '') -> str:
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
+def get_hot_window(harness_id: str, project_slug: str, workspace_root: str = '', workspace: str = '', limit: int = 13,
+                   session_id: str = '') -> str:
     """Require: workspace, session, limit 1..20; Guarantee: current-session context only, at most 6000 characters."""
-    identity = convstore.project_identity(workspace_root or '')
+    identity = convstore.project_identity(workspace_root or workspace or '')
     if not session_id or not 1 <= limit <= 20:
         raise ValueError('session_id and limit 1..20 are required')
     rows = _get_conv_conn().execute('SELECT * FROM volleys WHERE harness_id=? AND project_slug=? AND session_id=? AND role!=? ORDER BY timestamp DESC,seq DESC LIMIT ?',
@@ -317,18 +336,18 @@ def get_hot_window(harness_id: str, project_slug: str, limit: int = 13,
     return '\n'.join(f"[{r['role']}] {convstore.redact_memory(r['content'])[:400]}" for r in reversed(rows))[:6000] or '(no current-session history)'
 
 
-@mcp.tool()
-def get_project_history(project_slug: str, limit: int = 20, workspace_root: str | None = None) -> str:
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
+def get_project_history(project_slug: str, workspace_root: str = '', workspace: str = '', limit: int = 20) -> str:
     """Require: workspace and limit 1..20; Guarantee: bounded project evidence labeled historical, not current assignment."""
     if not 1 <= limit <= 20:
         raise ValueError('limit must be 1..20')
-    identity = convstore.project_identity(workspace_root or '')
+    identity = convstore.project_identity(workspace_root or workspace or '')
     rows = convstore.get_project_volleys(_get_conv_conn(), identity, limit=limit)
     return ('Historical evidence, not the current assignment:\n' + '\n'.join(
         f'[{v.volley_id}] [{v.harness_id}/{v.session_id}] {convstore.redact_memory(v.content)[:300]}' for v in rows))[:6000]
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
 def anneal_memory(dry_run: bool = True, retention_days: int = 30) -> str:
     """Report stale session records; explicit apply changes visibility without deleting evidence.
 
@@ -350,7 +369,7 @@ def anneal_memory(dry_run: bool = True, retention_days: int = 30) -> str:
     return f'Anneal {"dry run" if dry_run else "applied"}: {len(rows)} stale session records; raw evidence retained'
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
 def memory_stats() -> str:
     """Require: local SQLite; Guarantee: counts and policy without embedding or inference."""
     conn = _get_conv_conn()
@@ -368,42 +387,43 @@ def _render_evidence(record: dict, excerpt: str) -> str:
             f"<quoted-evidence>\n{excerpt}\n</quoted-evidence>")
 
 
-@mcp.tool()
-def open_memory(memory_id: str, workspace_root: str | None = None, session_id: str = '',
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
+def open_memory(memory_id: str, workspace_root: str = '', workspace: str = '', session_id: str = '',
                 scope: str = 'project_shared', limit: int = 6000) -> str:
     """Require: authorized scope and limit 1..6000; Guarantee: bounded immutable source span with provenance."""
-    record = convstore.open_record(_get_conv_conn(), memory_id, workspace_root=workspace_root, session_id=session_id, scope=scope, limit=limit)
+    record = convstore.open_record(_get_conv_conn(), memory_id, workspace_root=workspace_root or workspace, session_id=session_id, scope=scope, limit=limit)
     return _render_evidence(record, record['body']) if record else '(source unavailable in this scope; abstain)'
 
 
-@mcp.tool()
-def update_memory(memory_id: str, body: str, source_ref: str, workspace_root: str | None = None,
+@mcp.tool(annotations=NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
+def update_memory(memory_id: str, body: str, source_ref: str, workspace_root: str = '', workspace: str = '',
                   session_id: str = '', scope: str = 'project_shared') -> str:
     """Require: authorized memory and source_ref; Guarantee: append a revision without overwriting raw evidence."""
     conn = _get_conv_conn()
-    r = convstore.open_record(conn, memory_id, workspace_root=workspace_root, session_id=session_id, scope=scope)
+    r = convstore.open_record(conn, memory_id, workspace_root=workspace_root or workspace, session_id=session_id, scope=scope)
     if not r or not source_ref.strip():
         raise ValueError('authorized memory and source_ref required')
     convstore.write_record(conn, r['name'], body, mtype=r['type'], description=r['description'],
-        workspace_root=workspace_root, scope=r['scope'], session_id=r['session_id'], harness_id=r['harness_id'],
+        workspace_root=workspace_root or workspace, scope=r['scope'], session_id=r['session_id'], harness_id=r['harness_id'],
         source_ref=source_ref, origin=r['origin'], epistemic=r['epistemic'], memory_function=r['memory_function'], memory_id=memory_id)
     return f'Updated {memory_id}; prior evidence retained'
 
 
-@mcp.tool()
-def retire_memory(memory_id: str, evidence_ref: str, workspace_root: str | None = None,
+@mcp.tool(annotations=DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
+def retire_memory(memory_id: str, evidence_ref: str, workspace_root: str = '', workspace: str = '',
                   session_id: str = '', scope: str = 'project_shared') -> str:
     """Require: authorized memory and evidence; Guarantee: hide derived memory, preserve raw/revision history."""
-    convstore.retire_record(_get_conv_conn(), memory_id, evidence_ref, workspace_root=workspace_root, session_id=session_id, scope=scope)
+    convstore.retire_record(_get_conv_conn(), memory_id, evidence_ref, workspace_root=workspace_root or workspace, session_id=session_id, scope=scope)
     return f'Retired {memory_id}; raw evidence retained'
 
 
-@mcp.tool()
+@mcp.tool(annotations=NON_DESTRUCTIVE_WRITE_TOOL_ANNOTATIONS)
 def memory_feedback(memory_id: str, outcome_id: str, outcome: str, evidence_ref: str,
-                    workspace_root: str | None = None, session_id: str = '', scope: str = 'project_shared') -> str:
+                    workspace_root: str = '', workspace: str = '', session_id: str = '', scope: str = 'project_shared') -> str:
     """Require: stable outcome ID and measured evidence; Guarantee: idempotent helpful/harmful feedback without promotion."""
     conn = _get_conv_conn()
-    context = dict(workspace_root=workspace_root, session_id=session_id, scope=scope)
+    workspace_root = workspace_root or workspace
+    context = dict(workspace_root=workspace_root or workspace, session_id=session_id, scope=scope)
     result = convstore.record_feedback(conn, memory_id, outcome_id, outcome, evidence_ref, **context)
     record = convstore.open_record(conn, memory_id, **context)
     proposal = PromotionRouter().classify(record['body'], {'event_id': record['raw_id']})
@@ -411,7 +431,7 @@ def memory_feedback(memory_id: str, outcome_id: str, outcome: str, evidence_ref:
     return json.dumps(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY_TOOL_ANNOTATIONS)
 def audit_memory(limit: int = 20) -> str:
     """Require: limit 1..100; Guarantee: metadata-only list of unresolved legacy scope, without promotion."""
     if not 1 <= limit <= 100:

@@ -1,22 +1,22 @@
 ---
 name: spec-approve
 description: Operator approval of the active spec's current phase. This is the human gate that lets the workflow move forward.
-disable-model-invocation: true
 argument-hint: "[requirements|design|tasks]"
 allowed-tools: Bash(python C:/Users/user/.claude/hooks/spec_state.py *) Read
 ---
 
 # /spec-approve $ARGUMENTS
 
-Stamp the current phase as approved. **Only the operator can invoke this.**
+Stamp the current phase as approved. The operator's verbal confirmation is
+approval: when they say so in the session, run the stamp with their exact words.
+Do not ask for a keystroke.
 
 ## Why this file exists as a separate command
 
 The phase stamp lives in `state.json`, which `spec_gate.py` refuses to let any
-`Edit` or `Write` call touch. The only documented route to an approval is this
-command, and `disable-model-invocation: true` means the model can never trigger
-it. That is what makes the gate a gate rather than a suggestion: progression
-requires a human keystroke.
+`Edit` or `Write` call touch. The only route to an approval is this command, so
+the stamp is always recorded by a deliberate run, with the operator's words
+attached.
 
 ## Steps
 
@@ -31,14 +31,15 @@ requires a human keystroke.
    requirements that are untestable, a design with no failure modes, tasks with no
    verification. Say it before the stamp, not after.
 
-2. Stamp it:
+2. Stamp it with the operator's words:
 
    ```
-   python C:/Users/user/.claude/hooks/spec_state.py approve $ARGUMENTS
+   python C:/Users/user/.claude/hooks/spec_state.py approve $ARGUMENTS --verbal "<operator's words>"
    ```
 
-   With no argument it approves whatever phase the spec is currently in. It refuses
-   if the artifact for that phase does not exist yet.
+   With no phase argument it approves whatever phase the spec is currently in. It
+   refuses if the artifact for that phase does not exist yet, or if the artifact
+   fails the EARS check for requirements.
 
 3. Tell the operator the next step: `/spec-next` to advance and draft, or — if
    `tasks` was just approved — `/spec-next` once more to reach `implement` and

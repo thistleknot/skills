@@ -10,6 +10,8 @@ metadata:
   version: "1.0.0"
 ---
 
+> **Diagrams route through the diagram skill first.** Load it for layout, routing, style, and the verification gate; this skill supplies the content.
+
 # Design Documentation
 
 Create technical blueprints that bridge requirements and implementation. This skill teaches how to document architecture decisions, component design, and system interactions.

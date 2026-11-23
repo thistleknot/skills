@@ -1,6 +1,6 @@
 ---
 name: sw-design
-description: Chains software design artifacts from decisions to generated classes. A feeder gate (policy/triage.md) classifies the change; typed decision records (MDD/ADR/CDR/EDR/IDR, each with an AI-Context block, Proposed-Accepted-Deprecated-Superseded lifecycle) precede speckit specs; specs feed Sphinx-Needs requirements, which inform UML models; AIUP use cases and the entity model augment those findings; the entity model maps to an Ecore model that pyecoregen turns into Python classes; brownfield recovery runs the code-graph ladder; a project decision_gate enforces allowlisted verification commands. Covers the aha loop (decisions from unknown unknowns expressed as requirement prompts that re-run downstream artifacts, recorded in lessons_learned.md and dispositions.md) and stacked-MR discipline (self-contained MRs, aggregate state tracking, schema-translation test wrappers, fixture spoofing, test adjustment in later stacked MRs). Use when the user asks to design software from specs or decisions, record or check CDR/ADR decisions, triage a change, derive requirements and models, produce an entity model or Ecore file, or generate classes from a model; split a suite of changes into self-contained stacked MRs; write schema-translation wrappers for unit tests; or mentions sw-design, the speckit to Sphinx chain, AIUP, pyecoregen, Ecore, DDSE, decision records, the feeder gate, the aha loop, lessons_learned.md, dispositions.md, or stacked MRs.
+description: Starts with project requirements and chains business use cases, entity models, system use cases, functional diagrams, Ecore, and generated classes before handing validated implementation work to agentic-kanban. Verifies downstream objectives against upstream intent with concrete inputs, expected output formats, and observed evidence. Retrieves specialist guidance through the specs skill and workspace-scoped Specs MCP records. Use for sw-design, spec-to-model workflows, AIUP, Ecore, DDSE, decision records, or intent-to-output verification.
 license: MIT
 metadata:
   category: methodology
@@ -12,172 +12,181 @@ metadata:
 Each stage narrows the one before it. Use the earlier stage's output when it
 exists. Later stages augment it and never restart from scratch.
 
+## Required completion contract
+
+A full `sw-design` request selects the complete chain below. A small example,
+working app, PRD/design pair, tracker title, or imported story does not reduce
+that scope. A narrower request must explicitly name omitted stages and reasons
+in the project deliverables manifest; never infer omission from app size.
+Read [references/completion-contract.md](references/completion-contract.md)
+before producing or repairing a project. This contract and the current `.specs`
+order supersede conflicting historical layout/order guidance.
+
+High owns requirements, user stories, business/system use cases, entity model,
+UML, Ecore, generation design, and implementation contracts. Medium sequences
+work and checks evidence. Low implements those contracts and must not repair
+or invent upstream architecture. Return missing upstream artifacts to their
+design owner before continuing. These are responsibilities; do not claim a
+model profile performed work unless that profile actually ran.
+
+Before saying complete, enumerate physical artifacts and run
+`python <this-skill>/scripts/verify_deliverables.py <workspace>`. Include current
+requirements/stories, both use-case layers, entity model, UML source and render,
+decisions, Ecore, generated classes, tasks, traceability, and validation evidence.
+Verify model loading, actual generation, generated imports, operation coverage,
+and application behavior separately. After derivation changes, reconcile
+handwritten behavior, regenerate structure, rebuild executables, and validate
+the rebuilt output. Preserve hashes and command evidence. Missing tools or a
+failed gate means partial completion with the exact missing artifact; never
+fabricate approval, a registry, or successful generation. Historical exports
+do not satisfy current artifact requirements.
+
 ## Flow
 
-Decision records (typed TDRs: MDD/ADR/CDR/EDR/IDR, each with an AI-Context block) → speckit spec → Sphinx-Needs requirements → needuml UML (from the requirement and component needs) → AIUP business use cases, system use cases and entity model (the UML classes inform the entity model) → Ecore (from the entity model) → pyecoregen classes (the system use cases are the checklist the generated classes must cover).
+For project specification intake and artifact creation, invoke the `specs`
+skill first. `specs` retrieves the specialist `spec`, requirements, use-case,
+entity-model, reverse-engineering, and diagram rules as needed, then enforces
+the ordered project `.specs` layout and uses workspace-scoped Specs MCP tools.
+This skill continues the design stages beyond that handoff (decisions, UML,
+Ecore, generation, and implementation planning).
+
+For a harness-tracked workflow, the artifact envelope, required output kinds,
+approval authority, validation, and resume behavior come from
+`~/.harness/sdd-deliverables-contract.md`; this skill remains authoritative for
+the design content and dependency order. The typed checkpoint gate is
+`~/.harness/specs/sdd_workflow.py`; run `python -m specs.sdd_workflow` from the
+`~/.harness` root and pass the target project as `--workspace`. Its `init`,
+`advance`, and `resume` commands validate ordered artifact handoffs, hashes,
+and approvals; they do not author artifact contents. It is a typed sequential
+checkpoint gate; its current module contract defers the LangGraph dependency.
+Use this gate when it is installed and validate each output before advancing.
+
+Specification order: intake and source evidence → project requirements registry → business use cases → entity model → system use cases → functional diagrams → optional UML/Sphinx-Needs mapping → Ecore → pyecoregen classes. Capture typed decision records (MDD/ADR/CDR/EDR/IDR) at the stage where a consequential choice is made; they clarify or constrain requirements and downstream artifacts, but do not move the project registry behind a tool-specific requirement renderer.
+
+At the system-use-case stage, read and apply
+[`system-use-case-semantic-triplets`](../system-use-case-semantic-triplets/SKILL.md)
+after requirements and the entity model are available. Use its event/state/condition
+triplets to trace each system step and branch to upstream requirements and modeled
+entities, while keeping `use-case-spec` authoritative for the use-case document format.
+Do not use triplets to invent upstream requirements, entity structure, or implementation
+architecture.
+
+## Application architecture, including MVC
+
+Derive application boundaries from requirements and system-use-case behavior;
+do not impose MVC when the product's shape calls for another architecture. When
+MVC fits, make the responsibilities explicit:
+
+- **Model:** owns domain state, calculations, and business invariants; it does
+  not depend on UI or transport frameworks.
+- **View:** presents information and accepts input through the relevant UI or
+  interface; it does not own business rules.
+- **Controller:** translates an incoming user or system action into model
+  operations and selects the resulting response; keep coordination out of the
+  model and view.
+
+Treat MVC as an application responsibility split, not as a persistence schema
+or a requirement to create one class per role. Use the project's established
+names and boundaries when they express the design more clearly. For a
+consequential architecture choice, record the selected boundary, alternatives,
+requirement and use-case trace, rationale, and trade-offs in the decision
+record created at that design stage. Show the chosen components and their
+dependencies in the functional architecture diagram; trace each system-use-
+case operation to its responsible component. Keep the domain model independent
+of presentation and transport even when the application does not use MVC.
 
 Full flow with per-feature source trace (feeder gate, brownfield code-graph ladder,
 stages 1-6, cross-cutting layers, citation law): `references/integrated-flow.md`.
 
-## Spec substrate seam (repo files vs SpecsDB ledger)
+## Specs MCP artifact and traceability flow
 
-Two substrates, two functions — never duplicate a body across both:
+The Specs MCP server exposes persistence and traceability operations; its
+CRUD/graph tools do not execute the typed checkpoint gate. Project records use
+the explicit `project_*` tools, which bind to the workspace requirements DB:
 
-| Substrate | Holds | Canonical for |
-|---|---|---|
-| Repo files (speckit `spec.md`/`PRODUCT.md`/`plan.md`/`tasks.md`, `design.md`, `TECH.md`, use cases, entity model, `.ecore`, generated package) | the chain's working artifacts, versioned with the code | stage artifacts and their cross-citations; `.spec/state.json` is the only phase file `spec_gate` reads |
-| SpecsDB (`~/.mcp/specs/specs.db` via the specs MCP) | cross-session ledger: requirement/task/decision rows, traceability graph, canon/failures | typed decisions (MDD/ADR/CDR/EDR/IDR) and their lifecycle (Proposed/Accepted/Superseded) |
+1. Query existing project requirements and inspect workspace evidence before
+   creating anything. Pass the absolute workspace root to every `project_*`
+   operation.
+2. Store requirements and artifact path metadata in
+   `<workspace>/.specs/reqs/requirements.db`. Keep detailed specs, UML, use
+   cases, and entity models in their governed project files.
+3. Follow the dependency order in the `specs` skill. Create each dependent
+   artifact only after its inputs exist. Project registry calls do not execute
+   the typed checkpoint gate or render Markdown views.
+4. Validate EARS text and run cross-analysis where its inputs exist. Query the
+   workspace registry after writes and verify each indexed file exists. Do not
+   use global CRUD or render tools for project data.
 
-Rules: repo artifacts cite decision **ids**; decision bodies live in exactly one
-place — SpecsDB when the ledger is available (its rows are canonical, and the
-AI-Context convention is parsed by `verify.ps1`), in-repo `docs/decisions/`
-otherwise. Stage gates check citations, never restate bodies. A requirement or
-task the ledger tracks MUST be mirrored to SpecsDB when the harness registers
-it; a repo-only artifact is authoritative for its own stage.
+Use graph edges such as `derives_from`, `produces`, `validates`, `implements`,
+and `tests` only when their direction matches the evidence. A graph node without
+stored artifact content is an index, not a substitute for the artifact.
 
-## Feeder gate
+## Objective verification and staged testing
 
-Classify the change through `policy/triage.md` before entering the chain:
+**Tests are evidence against the spec. They cannot prove the spec is right.** Review whether the declared downstream objective and its observed result match the operator's upstream intent; source code is not the review artifact.
 
-- mechanical edit -> chain skipped (constitution exception, one-line justification)
-- small bug with obvious fix -> ticket, fix, test
-- feature under ~3 points -> speckit flow only (spec/plan/tasks)
-- feature ~3 points or above, or any change touching the data model -> full 6-stage chain
-- greenfield module -> full chain + typed decision records + spec-as-source marking
+Before implementation, define the verification contract:
 
-Every entry appends a line to the repo's INTAKE.md: `| date | source | classification | lanes |`.
-Maintenance strategy per artifact: speckit spec = spec-first (retire after merge); AIUP
-UC-*.md = spec-anchored (living, status line updated); pyecoregen output = spec-as-source
-(GENERATED, DO NOT EDIT).
+`upstream intent → downstream objective → verifiable input → expected output → observed output → disposition`
 
-## Stage 0: Decision records (DDSE)
+| Field | Required content |
+|---|---|
+| Upstream intent | Requirement, business-use-case, and decision IDs; cite the source statement |
+| Downstream objective | Observable user outcome or artifact the work must produce |
+| Verifiable input | Concrete values, initial state, actor/event sequence, environment, and relevant input format |
+| Expected output | Semantic result plus exact value or bound, visible response/state, and required artifact format/schema/path |
+| Check and evidence | Test phase, executed acceptance check or deterministic artifact inspection, observed result, evidence path, and bug/disposition |
 
-Before any spec, record the durable choices the change depends on. Decisions are
-the system of record that specs and code derive from; a spec contradicting an
-Accepted decision is a defect, not a refinement. (Constitution Article XVI.)
+Record one shared matrix in the existing `.specs/validation/` report or a linked intent-verification artifact. Extend the incumbent report; do not create one report per case. For each system-use-case episode, include pre-state and event sequence as inputs and post-state, visible response, alternatives, and errors as expected outputs.
 
-Each decision is a typed record, in-repo, cross-linked to the work and code it
-governs:
+Define expected outcomes from upstream intent before implementation; run checks at the earliest layer that can observe them:
 
-- `MDD` — Mission: what the system is for. Changes rarely; operator-level.
-- `ADR` — Architecture: structure, components, technology.
-- `CDR` — Contract: an API/interface agreement. Carries a required **contract**
-  section (source of truth for the interface) and requires a contract test
-  (Article V). Mock/type generation is a later increment, not a gate.
-- `EDR` — Entity/Data: schema, data model, persistence.
-- `IDR` — Implementation: local, changeable per task.
+1. **Specification:** derive concrete acceptance vectors from requirements and system-use-case flows. The human checks that each vector expresses the intended objective and that its input and expected output are explicit. If intent cannot determine the expected output, record an open question before implementation.
+2. **Implementation:** run unit and component checks against those contracts as each layer is built. These checks locate behavior defects close to their source; a passing agent-authored test suite alone does not validate the spec.
+3. **Merged-feature test environment:** deploy the feature merge to the project's designated test environment and exercise integration paths, shared state, and feature interactions. Record the build/revision, inputs, observed outputs, and bugs. Fix reported bugs and rerun affected checks before publishing the feature to testers.
+4. **User acceptance testing:** testers exercise representative user workflows and judge whether the feature meets the business objective. Capture feedback, update bugs, and retest fixes before release.
 
-Every decision carries a machine-parsable AI-Context block:
+UAT is not a sequential set of unit tests. A workflow can sequence dependent operations, but unit tests isolate component behavior; cross-component sequences belong to integration or end-to-end checks. UAT's decision is whether the user-valued outcome is met in the deployed feature.
 
-```
-AI-Context:
-  Constraints: <limits the implementer must not cross>
-  Patterns: <incumbent patterns to reuse>
-  Anti-patterns: <rejected approaches this decision forbids>
-  Verification commands: <commands proving conformance>
-```
+The human review packet is the intent trace, test inputs, expected output/formats, observed results, evidence, and bug disposition. Do not require source-code review for acceptance. If an important risk has no observable check, report it as uncovered instead of inferring a pass. On mismatch, repair the earliest broken artifact in the intent chain, then regenerate or recheck its dependents.
 
-Lifecycle: `Proposed → Accepted → Deprecated → Superseded-by:<id>`. Code and specs
-cite only `Accepted` decisions; a citation to a Deprecated/Superseded one is a
-finding. A `Deprecated`/`Superseded` decision names its replacement; the old record
-is kept, never deleted (Decision Memory).
+## Implementation handoff to agentic-kanban
 
-**Gate 0 to 1:** every decision the change depends on is recorded and `Accepted`;
-each carries an AI-Context block; no `Proposed` decision is cited downstream.
+After the selected `sw-design` stages and their artifact gates pass, hand implementation execution to the `agentic-kanban` MCP. The design artifacts remain the specification source; Kanban becomes the source of truth for implementation story state. Requirements #88-#93 govern the handoff and default MCP allowlist.
 
-## Stages
+Create a separate Kanban-importable plan under the workspace `.tmp/` tree; do not reuse or overwrite speckit's `plan.md`, `tasks.md`, or a board-generated `plan.md`. Map each implementation task to one story. Each story must preserve its source REQ and decision IDs, design artifact paths, changed files, and a concrete verification check that cites the intent-to-objective matrix, fixed input, expected output/format, and evidence location. Encode dependencies with `## Layer <n> - parallel|sequential` headings; the importer derives dependencies from those layers. Use unique `T<n>` IDs and one stable feature title.
 
-| # | Stage | Input | Output | Owner |
-|---|---|---|---|---|
-| 1 | Specification | user intent | `spec.md`, `PRODUCT.md` (user stories + `## Product Invariants` block of agent-verifiable EARS assertions), `plan.md`, `tasks.md`; decision ids assigned here | speckit |
-| 2 | Requirements | `spec.md` | Sphinx-Needs requirement needs (`req`) in `docs/sphinx/requirements.rst`, each with a stable id, its decision id, and a machine-parsable AI-Context block (Constraints / Patterns / Anti-patterns / Verification commands) | sphinx-needs |
-| 3 | UML | requirement and component needs | needuml diagrams (class, sequence, component) generated from the needs and rendered with PlantUML; the two deferred schema decisions recorded as typed decision records (CDR for interface contracts, ADR otherwise) with AI-Context; `design.md` (Overview, Architecture, Components and Interfaces, Data Models, Error Handling, Testing Strategy, Migration Strategy) and `TECH.md` (Context with code line refs, Proposed changes, Testing and validation mapping invariants to steps, Parallelization); gate advances `.spec/state.json` | sphinx-needs (needuml) |
-| 4 | Business use cases, system use cases, entity model | requirements, needuml class diagrams, `design.md` | `docs/use_cases.puml`, `docs/use_cases/<module>/UC-*.md` (business and system use cases); entity model lives as the Data Models subsection of `design.md`, promoted to standalone `docs/entity_model.md` only above 10 entities (config, not law); review gate before stage 5 | aiup |
-| 5 | Ecore model | entity model | `<name>.ecore` (XMI); every mapping choice (type, bounds, id, reference, constraint) cites its governing decision id via `EAnnotation` | this skill, mapping below |
-| 6 | Classes | `.ecore`, system use cases, `PRODUCT.md` | Python package generated by pyecoregen; post-generation annotation pass adds header `# GENERATED FROM <name>.ecore - DO NOT EDIT - decisions: <ids>` (pyecoregen itself unmodified); each system use case maps to a generated operation or documented external step AND each invariant traces to a verification step; post-generation review | pyecoregen |
+Import the plan once with `import_plan(project_root, session, plan_path, feature_title)`. Record the returned feature and story IDs with the evidence receipt. On resume, call `list_stories` with the recorded feature ID; if import reports a duplicate title, stop and resume the existing feature. A ready story is claimed through `claim_story`, which creates its branch and worktree after the main checkout passes the clean-tree guard. A different session reviews the packet and accepts or rejects it; the assignee addresses rejection feedback and resubmits. New requirements return to the affected design stage, then become additive follow-up stories on the existing feature.
 
-## Rules
+The MCP supports story dependencies and review feedback, not a separate issue database. Represent implementation blockers as dependencies or follow-up stories, and do not treat an imported `[BLOCKED]` status as a hard lock: the current importer stores it as a todo story with a note that can still be claimed. Do not mark the board plan read-only in a project file manifest unless the imported plan is actually a durable, rendered project artifact.
 
-- Every artifact cites the upstream ids it realises. An id that appears in no
-  upstream artifact is a finding to report, not a silent addition.
-- Generated code is spec-as-source: humans edit the entity model and regenerate; the
-  generated package is never hand-edited.
-- Upstream exists: consume it. AIUP adds what the requirements and UML did not
-  capture, and marks it as its own finding.
-- Upstream missing: say which stage is missing, then recover the gap from the
-  code with aiup's reverse-engineering pass. Mark every recovered artifact Draft.
-  Run the code-graph ladder first (`reverse-engineer/references/code-graph-tools.md`)
-  so each recovered artifact carries static + dynamic-or-historical evidence.
-- A change in an upstream stage re-runs every downstream stage. Walk back to the
-  earliest affected stage first.
-- Business use cases state the business goal and its actors. System use cases
-  state the system's actions with its actors. Both come out of AIUP.
-- AIUP inherits the needuml class diagrams as entity candidates. A UML class with
-  no entity, or an entity with no UML class, is a finding to record.
-- pyecoregen does not read use cases. System use cases are the checklist: each
-  one maps to an operation on a generated class, or to a documented external step.
+## AIUP `.specs` layout and ordered handoff
 
-## Decision provenance (the aha loop)
+Use the `specs` skill to retrieve specialist authoring guidance, create and validate each stage, and call the workspace-scoped Specs MCP registry.
 
-Decisions are usually not declared up front. They surface when an unknown
-unknown appears during work — a surprise, a contradiction, a case the model
-did not cover. The decision is the response to that aha.
+| Order | Artifact | Path | Depends on |
+|---:|---|---|---|
+| 1 | Requirements registry | `.specs/reqs/requirements.db` | Intake and evidence |
+| 2 | Business use cases | `.specs/use_cases/business_use_cases/` | Requirements |
+| 3 | Entity model | `.specs/model/entity_model/` | Requirements and business use cases |
+| 4 | System use cases | `.specs/use_cases/system_use_cases/` | Entity model |
+| 5 | Functional diagrams | `.specs/model/diagrams/` | System use cases |
+| 6 | Ecore model | `.specs/model/ecore/` | Validated entity model and UML |
+| 7 | Generated classes | project generated-source package | Loadable Ecore model |
+| 8 | Tasks and verification | `.specs/tasks/`, `.specs/validation/` | Generated imports and operation map |
 
-The proper form of a post-aha decision is a **prompt that updates upstream
-requirements**, not a local patch. The decision is expressed as a requirement
-change, and the change re-runs every downstream stage: use cases, system use
-cases, and the code. A decision that only patches code leaves the requirement
-lying — that is a defect by the Rules above.
-
-Where aha-derived decisions live (when the project does not carry a full TDR
-set):
-
-- `lessons_learned.md` — the running record: what surfaced, what was decided,
-  what requirement or rule it implies.
-- `dispositions.md` — the writeup of a settled decision: context, options
-  weighed, chosen, rationale, and the downstream artifacts it re-runs.
-
-Both are upstream artifacts in the citation law: downstream artifacts cite
-them, and a change in either re-runs the affected stages.
-
-## MR discipline (stacked MRs and schema-translation wrappers)
-
-After a suite of changes, break the work into self-contained MRs, each
-reviewable and mergeable on its own, stacked when the next one depends on the
-previous.
-
-- Track the aggregate state: the current branch is the aggregate. If the
-  individual MRs are not on the current branch, aggregate them through a proxy
-  branch (aggregate branch) that carries the core changes of the latest
-  feature set.
-- Build each MR's unit tests against the schema state that MR expects. When a
-  stacked MR's expected schema differs from the aggregate state, build a
-  **wrapper** that translates between the earlier schema and the aggregate
-  state. The wrapper is the test-side adapter; the test stays honest to the
-  MR's own contract.
-- If a wrapper is made redundant (the feature is not decoupled yet), do not
-  delete it silently — use fixtures to spoof the real activity instead, so
-  the test still exercises the path without depending on live state.
-- Later stacked MRs remove or adjust prior stacked MRs' unit tests when the
-  schema changes. That adjustment is part of the later MR's diff, not a
-  follow-up.
+Business use cases state end-user outcomes. System use cases specify concrete subsystem interactions, alternatives, and errors. The entity model names classes and member variables before system use cases assign member methods. Functional diagrams follow the system-use-case flows. A clarification to a requirement reopens every dependent stage in this order.
+The former parallel-stage layout and its retained DDSE notes are archived in
+[`references/legacy-aiup-layout-2026-11-14.md`](references/legacy-aiup-layout-2026-11-14.md).
 
 ## Stage gates
 
-- 1 to 2: every spec requirement has a need id and a decision id; PRODUCT.md carries
-  the invariants block; no open clarification markers remain.
-- 2 to 3: every diagram element traces to a requirement id; every req need carries its
-  AI-Context block.
-- 3 to 4: business and system use cases use the actor and element names of the
-  needuml diagrams; every UML class is an entity or is justified out; CDR/ADR records
-  exist for the schema decisions; design.md and TECH.md complete; state.json phase advanced.
-- 4 to 5: every entity appears in the Ecore model; every foreign key has a reference;
-  the use-case validator reports 0 errors; entity-coverage review passed.
-- 5 to 6: the `.ecore` file loads; pyecoregen generates without error; the generated
-  package imports; every system use case maps to a generated operation or a documented
-  external step; every entity's governing decisions are cited in EAnnotations.
-- 6 after: generated headers present; every PRODUCT.md invariant traces to a
-  verification step; post-generation review passed.
+- 1 to 2: requirements query back from the project DB, pass EARS validation, and have no blocking clarification markers.
+- 2 to 3: each business use case traces to requirements and names an actor and user-valued outcome.
+- 3 to 4: entity definitions trace to requirements and business use cases; keys and relationships are explicit.
+- 4 to 5: system use cases assign operations to modeled entities and pass the use-case validator.
+- 5 to 6: each functional-diagram element traces to a requirement and system use case; source and render agree.
+- 6 after: the `.ecore` file loads; pyecoregen generates without error; the package imports; each system use case maps to an operation or documented external step.
 
 ## Entity model to Ecore mapping
 
@@ -205,6 +214,19 @@ Decisions to record in the UML stage, not to guess here:
 - Composite primary keys: several id attributes, or one containment key.
 - Containment versus plain reference for owner-to-child foreign keys.
 
+## Applicability Envelope
+
+**Works well when:**
+- Upstream intent can be traced to observable outcomes and concrete inputs.
+- Expected values, tolerances, artifact formats, and output evidence can be stated before implementation.
+
+**Fails or degrades when:**
+- Intent is ambiguous, required inputs are unavailable, or outputs cannot be observed; record the unresolved condition and do not claim verification.
+- A high-impact risk has no independent observable check; add a check or disclose the uncovered risk.
+
+**Environment assumptions:**
+- The workspace and relevant output artifacts are accessible, and the selected validators or acceptance checks can be run.
+
 ## Known limits
 
 - Use cases describe behaviour. Ecore holds structure only, so use-case steps
@@ -231,3 +253,38 @@ Decisions to record in the UML stage, not to guess here:
 - EAnnotations do NOT survive codegen: decision citations live in the `.ecore`; the carrier
   into generated code is the GENERATED header pass (script pending). Behavior — invariant
   enforcement — is never generated; it lands in a hand-written mixin.
+
+## Hybrid architecture and functional diagram
+
+One diagram shows both views: architecture (the database tables, in instantiation order)
+and functional (the modules, grouped into lanes by stage). It is the design-phase
+artifact that sits between the system use cases and the tasks.
+
+- **Lanes:** one lane per stage; the database lane is first, in instantiation order.
+- **Nodes:** one box per module or table. Each node names the requirement id it realises
+  (REQ-xxx) and any open question it answers (OQ-xxx). A node with no id is listed as
+  unspecified, not omitted.
+- **Edges:** a directed edge runs from producer to consumer. The arrowhead sits at the
+  consumer. Solid = pipeline flow or read; dashed = write to a table. The legend states both.
+- **Routing:** no two edges share a segment. Edges that must cross are drawn with a hop,
+  never merged. No edge passes through a box.
+- **Verification:** render, open the image, and check that every edge has one arrowhead at
+  its consumer and no shared segment. The render must come from the current source; drift
+  between source and render is a defect.
+- **Renderer:** the `diagram` skill owns layout and the verification gate. This section owns
+  the content contract.
+
+## Approval scope
+
+- Before implementation, the operator checks that each downstream objective, test input, and expected output/format preserve the submitted upstream intent.
+- Unit/component checks and merged-feature environment checks run before UAT; the operator reviews recorded results and bugs, not source code.
+- Testers judge user outcomes during UAT. Fix reported bugs and rerun affected checks before release.
+- Derived artifacts proceed without per-artifact approval when they preserve the reviewed intent trace and pass their format/content checks.
+- Spec gates are advisory: they report unapproved phases but do not block edits.
+- **Default is proceed.** Approval is implied unless the operator objects.
+- **When a step needs the operator's word**, the agent does not open a file for review. It
+  raises one summarized paragraph in requirement style, stating what it will do and why.
+  Nothing more is needed. The operator answers "proceed" or objects.
+- Source: `~/.harness/rules/approval-scope.md`.
+
+

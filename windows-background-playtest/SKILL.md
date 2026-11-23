@@ -104,6 +104,18 @@ Plans contain commands, so inspect the plan before executing it. Coordinates are
 client-area pixels for the target window. Use fixed waits only for short,
 known transitions; prefer an app-specific state check when one exists.
 
+## Timeboxed UI unblocking
+
+- Timebox UI automation attempts to ~15 seconds per action. If no observable
+  result within that window, log the x,y coordinates and the input method used
+  into a playtest log file, then fall back: manual key presses, or preferably
+  the app's own headless command path (sent keys/commands, in-process scripted
+  harness) to test the relevant feature. Do not loop on a single UI bug —
+  feature verification takes precedence; cover the UI fix on the next
+  feature+UI pass so the run keeps making progress on something.
+- If the app's event loop handles key presses but not clicks, or vice versa,
+  note which in the log file and use the working path for the remaining steps.
+
 ## Evidence and failure handling
 
 - Keep the scenario short and discriminating: baseline, one action, visible
