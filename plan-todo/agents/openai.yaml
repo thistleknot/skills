@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan and Todo"
+  short_description: "Research, plan, execute, and track work"
+  default_prompt: "Use $plan-todo to investigate this problem, maintain the workspace plan and burndown, and complete the work."

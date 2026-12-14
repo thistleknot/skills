@@ -18,6 +18,7 @@ Use this skill when multiple pull or merge requests build on a shared branch or 
 4. Keep implementation details, test evidence, and limitations in separate sections from the feature delta. Link each claim to changed behavior and its validation.
 5. When behavior or scope changes, update the existing request that owns it and its stack description; avoid opening a duplicate request. Recheck dependent requests' bases and descriptions after changing a predecessor.
 6. Before publishing, compare the request's stated before/after with its diff. Remove claims that the diff does not deliver and add any user-visible changes the diff does deliver.
+7. As soon as a request in the stack passes local build and verification, follow `C:\Users\user\.skills\issue-tracker\SKILL.md` immediately: push the verified branch (`--force-with-lease`), mark it `OPEN` if its base is already merged (or keep it `Draft` if stacked on an unmerged predecessor), and update the issue tracker with its verified SHA and status rather than waiting for the rest of the stack.
 
 ## Feature-delta format
 

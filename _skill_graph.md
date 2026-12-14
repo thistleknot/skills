@@ -10,7 +10,7 @@
 
 ### Added after the reviewed screen
 
-- [[.skills/plan-do/SKILL.md|plan-do]]
+- [[.skills/plan-todo/SKILL.md|plan-todo]]
 - [[.skills/ux-law/SKILL.md|ux-law]]
 
 - [[.skills/active-inference/SKILL.md|active-inference]]

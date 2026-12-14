@@ -1,0 +1,3 @@
+interface:
+  display_name: "LLM Sampler Settings"
+  short_description: "Help with LLM Sampler Settings tasks"

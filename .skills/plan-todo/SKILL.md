@@ -1,11 +1,11 @@
 ---
-name: plan-do
+name: plan-todo
 description: Research and critique a problem, write a sequenced plan with evidence and tracked actions in the workspace .tmp files, then execute the plan while reporting remaining work. Use when the user asks for a plan-and-execute workflow with ongoing burndown.
 metadata:
   short-description: Research, plan, execute, and track work
 ---
 
-# Plan and Do
+# Plan and Todo
 
 Turn a problem into an evidence-based plan, then carry it through to completion. Keep the reasoning, approved sequence, issue receipts, and live task state visible in the workspace's `.tmp` folder.
 

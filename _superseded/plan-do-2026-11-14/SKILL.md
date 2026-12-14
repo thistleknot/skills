@@ -54,9 +54,7 @@ If `agentic-kanban` is unavailable, retain the existing `.tmp` workflow and stat
 
 ## Report progress
 
-At every response during multi-wave execution, report both the current wave and the overall task burndown in `done/remaining/total` form. Use one compact line, for example: `Wave 3/7 — wave d/r/t: 1/0/1; overall d/r/t: 4/3/7.` The arithmetic must satisfy `done + remaining = total` at both scopes. Count a task as done only after its verification passes; count open, doing, paused, and blocked tasks as remaining. Keep counts synchronized with `critique-todo.md` and the plan; if the wave or total changes, update the tracking artifacts before reporting the new denominator.
-
-At each response during execution, also give the current blocker if any and the next action. Close the work only when the planned acceptance conditions are verified or a real external blocker is documented.
+At each response during execution, give a concise burndown: completed items, remaining open or doing items, the current blocker if any, and the next action. Keep the list synchronized with `critique-todo.md`. Close the work only when the planned acceptance conditions are verified or a real external blocker is documented.
 
 ## Plan waves
 
