@@ -698,8 +698,9 @@ The `specs` orchestration skill owns the project lifecycle and paths; this skill
 | `.specs/reqs/interpretations.md` | Decisions where intent is derivable | Record interpretation and evidence |
 | `.specs/use_cases/business_use_cases/` | Stakeholder goals and outcomes | Requirements exist |
 | `.specs/model/entity_model/` | Entities, attributes, relationships | Requirements and business use cases exist |
-| `.specs/use_cases/system_use_cases/` | Actor-system interactions and errors | Entity model exists |
+| Existing file registry or `.specs/FILE_REGISTRY.md` | File ontology linking features and requirements to input definitions (including named constants), process symbols, and output contracts | Planned alongside the entity model using `entity-model` |
+| `.specs/use_cases/system_use_cases/` | Actor-system interactions and errors | Entity model and file ontology exist |
 | `.specs/model/diagrams/` | Functional diagram sources and renders | System use cases exist |
 | `.specs/tasks/` | Downstream implementation tasks | Design artifacts pass validation |
 
-Order: requirements -> business use cases -> entity model -> system use cases -> functional diagrams -> tasks. Do not populate a later folder until its predecessor gate passes. Detailed artifacts remain files; Specs MCP indexes their IDs, types, and paths. See [the superseded layout and rationale](references/legacy-aiup-layout-2026-11-14.md) only when interpreting older projects.
+Order: requirements -> business use cases -> entity model + file ontology -> system use cases -> functional diagrams -> tasks. Do not populate a later folder until its predecessor gate passes. Detailed artifacts remain files; Specs MCP indexes their IDs, types, and paths. See [the superseded layout and rationale](references/legacy-aiup-layout-2026-11-14.md) only when interpreting older projects.

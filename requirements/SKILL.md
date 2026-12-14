@@ -130,6 +130,19 @@ Every requirement must pass these checks before finalizing:
 > in the Status column (e.g., `Conflict`, `Needs review`); never by dropping the
 > requirement to a flat statement like "Support real-time sync."
 
+## File ontology traceability
+
+When the design workflow plans a file ontology alongside the entity model,
+backfill **Implementation References** for each affected requirement ID in
+the existing traceability field or linked traceability view. Link its feature
+and relevant system use case steps to their registry entries for inputs
+(including named constants), processes, and outputs. Preserve each entry's
+planned or existing status. Keep paths and qualified symbols authoritative in the
+file registry, and keep requirements and acceptance criteria focused on
+observable outcomes. If the ontology reveals missing or conflicting behavior,
+resolve it through the requirements workflow before reconciling the model
+and system use cases.
+
 ## Workflow
 
 1. Read the vision document or project brief

@@ -23,8 +23,8 @@ Before authoring, call `retrieve_skills` for the relevant specialist guidance:
 
 - Always retrieve `spec` for requirements and rendered specification rules.
 - Retrieve `requirements` when deriving the requirements catalog.
-- Retrieve `use-case-spec` for business and system use cases.
-- Retrieve `entity-model` for the entity model.
+- Retrieve `use-case-spec` for use-case format and `system-use-cases` for system behavior and file/symbol traceability.
+- Retrieve `entity-model` for the entity model and its companion file ontology.
 - Retrieve `use-case-diagram` or `business-process` when the requested diagram
   is a use-case diagram or BPMN process; retrieve the diagram skill for other
   functional diagrams.
@@ -38,6 +38,7 @@ created.
 
 ```text
 .specs/
+  FILE_REGISTRY.md                   # file ontology, when no registry exists
   reqs/
     requirements.db                 # project requirement registry (SQLite)
     interpretations.md              # decisions made where intent was derivable
@@ -71,10 +72,13 @@ requirements and an index of artifact IDs, types, and relative paths.
    across both business and system use-case folders.
 4. **Entity model.** Retrieve `entity-model`; derive entities, attributes,
    and relationships from requirements, business use cases, and available
-   evidence. Write under `.specs/model/entity_model/`.
-5. **System use cases.** Retrieve `use-case-spec`; specify actor-system
-   interactions, alternatives, and failures using the entity model and
-   requirements. Write under `.specs/use_cases/system_use_cases/`.
+   evidence. Write under `.specs/model/entity_model/`. Plan and review the file
+   ontology alongside it, including inputs and named constants, processes, and
+   output contracts. Backfill requirement implementation references and
+   refresh affected existing system use cases.
+5. **System use cases.** Retrieve `system-use-cases` and `use-case-spec`; specify
+   actor-system interactions, alternatives, and failures. Annotate project-owned
+   steps with the corresponding input, process, and output references from the file ontology. Write under `.specs/use_cases/system_use_cases/`.
 6. **Functional diagrams.** Retrieve the diagram-specific skill. Derive
    diagram elements and flows from system use cases, and save editable source
    plus rendered output under `.specs/model/diagrams/`.
@@ -86,7 +90,7 @@ requirements and an index of artifact IDs, types, and relative paths.
 The dependency chain is:
 
 ```text
-intake -> requirements -> business use cases -> entity model
+intake -> requirements -> business use cases -> entity model + file ontology
         -> system use cases -> functional diagrams -> validation
 ```
 
@@ -118,7 +122,9 @@ as the source artifacts and do not write records to the global DB.
 - Each stage's required inputs exist and passed its specialist validator.
 - Requirements are present in the selected workspace database and query back.
 - Every registered artifact path resolves within `.specs` and exists.
-- Business use cases precede entity modeling; entity modeling precedes system
-  use cases; system use cases precede functional diagrams.
+- Business use cases precede entity and file modeling, which precede system
+  use cases and functional diagrams. Validate file/symbol annotations against
+  the registry and backfill trace links in the requirement records or their
+  existing traceability view.
 - Claims derived from source evidence are distinguished from interpretation.
 - No requirement or artifact was written to the harness-global Specs DB.

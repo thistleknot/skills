@@ -61,15 +61,15 @@ and approvals; they do not author artifact contents. It is a typed sequential
 checkpoint gate; its current module contract defers the LangGraph dependency.
 Use this gate when it is installed and validate each output before advancing.
 
-Specification order: intake and source evidence → project requirements registry → business use cases → entity model → system use cases → functional diagrams → optional UML/Sphinx-Needs mapping → Ecore → pyecoregen classes. Capture typed decision records (MDD/ADR/CDR/EDR/IDR) at the stage where a consequential choice is made; they clarify or constrain requirements and downstream artifacts, but do not move the project registry behind a tool-specific requirement renderer.
+Specification order: intake and source evidence → project requirements registry → business use cases → entity model + file ontology → system use cases → functional diagrams → optional UML/Sphinx-Needs mapping → Ecore → pyecoregen classes. Capture typed decision records (MDD/ADR/CDR/EDR/IDR) at the stage where a consequential choice is made; they clarify or constrain requirements and downstream artifacts, but do not move the project registry behind a tool-specific requirement renderer.
 
 At the system-use-case stage, read and apply
-[`system-use-case-semantic-triplets`](../system-use-case-semantic-triplets/SKILL.md)
-after requirements and the entity model are available. Use its event/state/condition
-triplets to trace each system step and branch to upstream requirements and modeled
-entities, while keeping `use-case-spec` authoritative for the use-case document format.
-Do not use triplets to invent upstream requirements, entity structure, or implementation
-architecture.
+[`system-use-cases`](../system-use-cases/SKILL.md) after requirements, business use
+cases, and the entity model are available. It owns the system behavior, provenance,
+flow, alternative, and postcondition contract; `use-case-spec` remains authoritative
+for project-specific use-case document format and validation. Carry source requirement,
+entity, and business-rule IDs into each step. Do not use the contract to invent upstream
+requirements, entity structure, or implementation architecture.
 
 ## Application architecture, including MVC
 
@@ -168,14 +168,14 @@ Use the `specs` skill to retrieve specialist authoring guidance, create and vali
 |---:|---|---|---|
 | 1 | Requirements registry | `.specs/reqs/requirements.db` | Intake and evidence |
 | 2 | Business use cases | `.specs/use_cases/business_use_cases/` | Requirements |
-| 3 | Entity model | `.specs/model/entity_model/` | Requirements and business use cases |
-| 4 | System use cases | `.specs/use_cases/system_use_cases/` | Entity model |
+| 3 | Entity model and file ontology | `.specs/model/entity_model/` and existing file registry (default `.specs/FILE_REGISTRY.md`) | Requirements and business use cases |
+| 4 | System use cases | `.specs/use_cases/system_use_cases/` | Entity model and file ontology |
 | 5 | Functional diagrams | `.specs/model/diagrams/` | System use cases |
 | 6 | Ecore model | `.specs/model/ecore/` | Validated entity model and UML |
 | 7 | Generated classes | project generated-source package | Loadable Ecore model |
 | 8 | Tasks and verification | `.specs/tasks/`, `.specs/validation/` | Generated imports and operation map |
 
-Business use cases state end-user outcomes. System use cases specify concrete subsystem interactions, alternatives, and errors. The entity model names classes and member variables before system use cases assign member methods. Functional diagrams follow the system-use-case flows. A clarification to a requirement reopens every dependent stage in this order.
+Business use cases state end-user outcomes. System use cases specify concrete subsystem interactions, alternatives, and errors. Use `entity-model` to plan defining files and symbols for inputs (including `constants.py` and its named constants), processes, and outputs alongside the domain model. Backfill affected requirements with implementation references. Use `system-use-cases` to attach the reviewed references to the relevant main-flow or alternative step. Functional diagrams follow the system-use-case flows. A clarification to a requirement reopens every dependent stage in this order.
 The former parallel-stage layout and its retained DDSE notes are archived in
 [`references/legacy-aiup-layout-2026-11-14.md`](references/legacy-aiup-layout-2026-11-14.md).
 
@@ -183,8 +183,8 @@ The former parallel-stage layout and its retained DDSE notes are archived in
 
 - 1 to 2: requirements query back from the project DB, pass EARS validation, and have no blocking clarification markers.
 - 2 to 3: each business use case traces to requirements and names an actor and user-valued outcome.
-- 3 to 4: entity definitions trace to requirements and business use cases; keys and relationships are explicit.
-- 4 to 5: system use cases assign operations to modeled entities and pass the use-case validator.
+- 3 to 4: entity definitions trace to requirements and business use cases; keys and relationships are explicit, and project-owned operations have reviewed definitions that link their inputs, named constants where used, and output contracts in the file ontology.
+- 4 to 5: system use cases attach those references to the relevant steps, trace operations to modeled entities where applicable, and pass the use-case validator.
 - 5 to 6: each functional-diagram element traces to a requirement and system use case; source and render agree.
 - 6 after: the `.ecore` file loads; pyecoregen generates without error; the package imports; each system use case maps to an operation or documented external step.
 

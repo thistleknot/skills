@@ -19,7 +19,7 @@ IDs and paths are unique. Required kinds and their content:
 | ecore | Loadable structure and type/cardinality decisions |
 | generated_classes | Actual generator output and provenance |
 | tasks | Stories linked to requirements, files, verification |
-| traceability | Requirement → story → use case → model/operation → code → test |
+| traceability | Requirement → story → use case step → file ontology references for inputs (including named constants), processes, and outputs → test. Link the file ontology in the project registry. |
 | validation | Intent-to-objective matrix (phase, source IDs, objective, inputs, expected output and format, observed output, evidence, bug/disposition), executed commands, outcomes, unresolved limitations |
 
 A requirements catalog containing stories uses one entry of kind `requirements`
@@ -27,7 +27,7 @@ with `covers: ["user_stories"]`; do not duplicate it. Other kinds need actual
 files. A registry is only an index. If project MCP tools are absent, use files
 and report registry synchronization unavailable; never write the global DB.
 
-Derive requirements/stories → business use cases → entity model → system use
+Derive requirements/stories → business use cases → entity model + file ontology → system use
 cases → UML → Ecore → generated structure → implementation/tasks and validation.
 Record decisions at their owning stage. Resolve conflicts before advancing.
 

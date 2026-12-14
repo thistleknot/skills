@@ -15,9 +15,9 @@ Use this skill when drafting or reviewing a **system use case** after the projec
 1. Read the approved project requirements and relevant business use case.
 2. Read the current entity model, including attribute validation rules, relationship cardinalities, and constraints.
 3. Read the use-case diagram and glossary for the assigned system use case.
-4. Retrieve and follow `use-case-spec` for IDs, naming, clarification, structure, and validation.
+4. Read the file ontology and follow `system-use-cases` for step annotations. Follow `use-case-spec` for IDs, naming, clarification, structure, and validation.
 
-The governing order is `requirements -> business use cases -> entity model -> system use cases`. If an upstream artifact is missing or contradicts another source, report the gap and route it to the owning stage; do not repair it by inventing entities, attributes, relationships, rules, or user intent inside the system use case.
+The governing order is `requirements -> business use cases -> entity model + file ontology -> system use cases`. If an upstream artifact is missing or contradicts another source, report the gap and route it to the owning stage; do not repair it by inventing entities, attributes, relationships, rules, or user intent inside the system use case.
 
 ## Build the triplet trace
 
@@ -57,7 +57,7 @@ The example shows trace shape only. The actual project artifacts decide names, s
 - Convert the ordered event and condition trace into numbered actor/system steps that satisfy `use-case-spec`; write observable behavior, not class names, functions, SQL, APIs, or UI widget details.
 - Ensure every success postcondition is supported by a post-state triplet and every handled failure has a corresponding alternative flow and failure guarantee.
 - Keep business rules traceable to their source requirement or entity constraint; distinguish sourced facts from derived assumptions.
-- Treat candidate operations as traceability hints only. Triplets do not prescribe a class boundary, function signature, persistence mechanism, transaction, or architecture.
+- Copy the pre-planned input, process, and output references beside each project-owned step using the annotation format from `system-use-cases`. Include the named constants that supply conditions for the step or branch. Route missing mappings to the file ontology owner.
 - Do not add a new section to the use-case file when the project format or validator does not allow it. Keep the triplet trace as a drafting/review aid, or place it in an existing project traceability artifact when that artifact requires durable mappings.
 - Validate the resulting use-case document with the `use-case-spec` validator and report uncovered steps, unmapped terms, assumptions, and open questions.
 

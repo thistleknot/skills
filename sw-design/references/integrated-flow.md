@@ -11,11 +11,11 @@ use cases, UML, Ecore, or generated structure despite a full sw-design request.
 
 1. Classify the request and inspect current evidence; retain the user's selected scope.
 2. Write requirements and user stories with stable IDs and testable acceptance.
-3. Derive business goals, then the entity model, then system interactions/errors.
+3. Derive business goals, then plan the entity model and file ontology together. Use the ontology's input, process, and output references to annotate system interactions and errors, then backfill requirement implementation references.
 4. Derive UML sources and rendered views; inspect the rendered outputs.
 5. Map structure to Ecore and record type, identity and cardinality decisions.
 6. Run pyecoregen; stamp source hash and decision IDs; import the generated package.
-7. Assign each system operation to generated structure or handwritten behavior.
+7. Verify that each planned reference resolves to the intended schema, constant, generated definition, or handwritten behavior.
 8. Implement the approved contracts; validate real application outputs and rebuild derived deliverables.
 9. Complete traceability and the physical artifact manifest; run the verifier.
 
