@@ -204,49 +204,9 @@ module's folder under `docs/use_cases/`. Keep that structure when you update the
 
 ## File ontology for system design
 
-When this model feeds system use cases, plan the file ontology alongside it.
-Extend the project's file registry, using `.specs/FILE_REGISTRY.md` if no
-registry exists. The registry owns the mapping from features and modeled
-entities to defining source files and symbols. Keep the ER diagram and
-attribute tables focused on the domain model.
-
-For each feature, plan the links `input → process → output` alongside the
-entity model:
-
-- **Inputs:** request and data schemas, and named constants the process reads
-  or uses to make a decision. Map `constants.py` and each relevant constant by
-  name during ontology generation. Use the project's existing defining module
-  where it uses a different name or splits constants by responsibility.
-- **Processes:** the classes, methods, and functions that consume those inputs
-  and produce the outputs. Record qualified names such as `Class.method`.
-- **Outputs:** response, state, or artifact contracts, with their owning
-  schema or producer and relevant format. Record a delivered artifact's path
-  or path pattern separately when it is part of the contract.
-
-For each definition record its workspace-relative defining path, qualified
-symbol, responsibility, modeled entity if applicable, feature or business
-use case and requirement IDs, and planned or existing status. For a schema
-defined by a whole file, use the file path alone. Record each definition once
-and link it wherever shared. Cite source evidence for existing definitions
-and distinguish generated from handwritten ownership where applicable.
-For each process, link the registry entries it reads and produces, including
-constants used on success or failure branches where they apply.
-
-| Role | Defining file and symbol | Responsibility | Entity | Feature and requirements | Status |
-|---|---|---|---|---|---|
-| Input | `src/reservations/contracts.py :: ConfirmRequest` | Identifies the reservation | RESERVATION | UC-012, FR-014 | Planned |
-| Input | `src/reservations/constants.py :: HOLD_TIMEOUT_MINUTES` | Supplies the hold expiration threshold | RESERVATION | UC-012, FR-014 | Planned |
-| Process | `src/reservations/service.py :: ReservationService.confirm` | Reads `ConfirmRequest` and `HOLD_TIMEOUT_MINUTES` and produces `ConfirmResponse` on success | RESERVATION | UC-012, FR-014 | Planned |
-| Output | `src/reservations/contracts.py :: ConfirmResponse` | Defines the confirmation response | RESERVATION | UC-012, FR-014 | Planned |
-
-Plan names and owners from the requirements, business use cases, entity model,
-and existing code. Existing system use cases can reveal gaps. Resolve those
-gaps in the ontology before adding or changing a step's annotation. Mark
-unresolved owners open and identify the affected steps. After reviewing the
-ontology, backfill each affected requirement's implementation references and
-update the relevant system use case steps with the reviewed input, process,
-and output references. Route a change in
-observable behavior through the requirements workflow first.
+The file ontology (every file with its constants, classes and functions, in AST-style markdown)
+is derived right after this model by the `file-ontology` skill and is not kept in this document.
+When a later change to the system use cases alters entities, update this model first, then the file ontology.
 
 ## Workflow
 

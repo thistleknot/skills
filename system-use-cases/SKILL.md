@@ -33,7 +33,7 @@ task identifiers are available with accessible source artifacts.
 
 - Business use cases state outcomes an end user wants; system use cases state
   how the system responds to an actor or event to produce those outcomes.
-- Start from accepted requirements, business use cases, the entity model, and the file ontology maintained by `entity-model`.
+- Start from accepted requirements, business use cases, the entity model, and the file ontology maintained by `file-ontology`. A change made here to a step that alters entities or symbols goes back upstream in order: entity model first, then file ontology, each with a dated change entry.
   Cite their IDs and source locations; do not invent requirements, entities,
   actor permissions, data, or implementation architecture.
 - Keep `use-case-spec` authoritative for project-specific file structure and
