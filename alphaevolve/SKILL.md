@@ -20,7 +20,7 @@ Blend hits across hops (using `rlv2/research/alpha_evolve.py` `retrieve_prioriti
 
 Before mutating code or launching GPU arms, filter retrieved chunks/hypotheses with a dedicated decision/rubric scorer (never an expensive reasoning chat pass for bulk filtering):
 - **Default:** `z-ai/glm-5.3-flash` (OpenRouter) or `gemini-decision-2` (parallel binary/rubric scoring over large contexts).
-- **Output:** Binary relevance + structured feature/delta summary, then bounded Cartesian synthesis into candidate arms.
+- **Pre-flight Diff Gate (`docs/references/rsi.md`):** Before touching the GPU, run `retrieve_mlflow_diffs()` + `preflight_decision_gate()` to drop duplicate rejected diffs, known `EOS`/throughput conflicts, and `> 12 GiB` VRAM violations.
 
 ## 3. Evolutionary Loop (`# EVOLVE-BLOCK-START` / `# EVOLVE-BLOCK-END`)
 
@@ -41,6 +41,7 @@ Avoid brute-force `2^N` sweeps and blind backward elimination (cross-reference `
 
 - **Local first (`RTX 5000`, `--backend rust`):** Run `64K` screens and `512K`/`1M` RL & evals locally with `minimind_decode` (`concurrency=1`, `[gpu-excl]`) so parallel runs never skew `tok/s` or cause WDDM VRAM paging.
 - **Colab (`L4`/`A100` for `16M+` CPT/SFT only):** Reserve Colab L4/A100 for `16M+` parallel CPT/SFT (never multi-round RL on T4 `--backend hf`, which is CPU/kernel-launch bound).
+- **Execution Driver (OpenCode first, harness fallback):** Drive implementation & diff-evolution steps through **OpenCode** (`C:\Users\user\models\launch-opencode-rl.bat` / `opencode run --standalone --auto`) guided by this skill; fall back to the active harness (`agy`/`codex`) only if OpenCode fails or stalls.
 - **Cross-referenced skills:**
   - `deterministic-watchdog`: Wrap every detached Colab or local training/eval stage in an EWMA mtime watchdog (kill on stall, resume from checkpoint).
   - `vram-downscale`: Enforce `<= 0.75` VRAM cap (`< 14 GiB` on 16 GB WDDM) and downscale one knob on OOM.
