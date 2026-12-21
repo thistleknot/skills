@@ -39,16 +39,28 @@ created.
 ```text
 .specs/
   FILE_REGISTRY.md                   # file ontology, when no registry exists
+  features.md                        # feature catalog and acceptance status
+  future_directions.md               # deferred/speculative ideas (kept out of reqs/decisions)
+  lessons_learned.md                 # empirical state + action + outcome -> law log
   reqs/
-    requirements.db                 # project requirement registry (SQLite)
-    interpretations.md              # decisions made where intent was derivable
+    requirements.db                  # project requirement registry (SQLite)
+    requirements.md                  # pure testable WHEN/SHALL requirements
+    decisions.md                     # typed design decisions (how/why choices)
+    interpretations.md               # decisions made where intent was derivable
+  research/                          # paper/theory gap mappings and equations
   use_cases/
     business_use_cases/              # stakeholder outcomes and scope
     system_use_cases/                # concrete system interactions
   model/
     entity_model/                    # domain entities and relationships
-    diagrams/                        # functional diagrams and their sources
+    file_ontology.md                 # AST-style files, constants, classes, functions
+    diagrams/
+      functional/                    # use-case & data-flow diagrams and sources
+      architecture/                  # layer, component, and schema diagrams and sources
+    ecore/                           # Ecore metamodel
   tasks/                             # implementation handoff artifacts
+  traceability/                      # REQ -> UC -> code -> test matrix
+  validation/                        # verification receipts and acceptance evidence
 ```
 
 Create only the directories needed for the current stage. Keep detailed,

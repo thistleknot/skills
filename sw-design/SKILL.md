@@ -166,14 +166,14 @@ Use the `specs` skill to retrieve specialist authoring guidance, create and vali
 
 | Order | Artifact | Path | Depends on |
 |---:|---|---|---|
-| 1 | Requirements registry | `.specs/reqs/requirements.db` | Intake and evidence |
+| 1 | Requirements, decisions & features | `.specs/reqs/requirements.db`, `requirements.md`, `decisions.md`, `interpretations.md`, `features.md`, `research/` | Intake and evidence |
 | 2 | Business use cases | `.specs/use_cases/business_use_cases/` | Requirements |
-| 3 | Entity model and file ontology | `.specs/model/entity_model/` and `.specs/model/file_ontology.md` (linked from the file registry, default `.specs/FILE_REGISTRY.md`) | Requirements and business use cases |
+| 3 | Entity model and file ontology | `.specs/model/entity_model/` and `.specs/model/file_ontology.md` (linked from `.specs/FILE_REGISTRY.md`) | Requirements and business use cases |
 | 4 | System use cases | `.specs/use_cases/system_use_cases/` | Entity model and file ontology |
-| 5 | Functional diagrams | `.specs/model/diagrams/` | System use cases |
+| 5 | Functional & architecture diagrams | `.specs/model/diagrams/functional/` and `.specs/model/diagrams/architecture/` | System use cases & entity model |
 | 6 | Ecore model | `.specs/model/ecore/` | Validated entity model and UML |
 | 7 | Generated classes | project generated-source package | Loadable Ecore model |
-| 8 | Tasks and verification | `.specs/tasks/`, `.specs/validation/` | Generated imports and operation map |
+| 8 | Tasks, traceability & verification | `.specs/tasks/`, `.specs/traceability/`, `.specs/validation/`, `lessons_learned.md`, `future_directions.md` | Generated imports and operation map |
 
 Business use cases state end-user outcomes. System use cases specify concrete subsystem interactions, alternatives, and errors. Use `entity-model` for the domain model, then `file-ontology` to derive the AST-style list of files, constants, classes and functions (inputs including `constants.py` and its named constants, processes, outputs) from the requirements plus that model. When a change at the system-use-case stage alters either, update the entity model first, then the file ontology, and record a dated change entry in each so the schema history is readable. Backfill affected requirements with implementation references. Use `system-use-cases` to attach the reviewed references to the relevant main-flow or alternative step. Functional diagrams follow the system-use-case flows. A clarification to a requirement reopens every dependent stage in this order.
 The former parallel-stage layout and its retained DDSE notes are archived in
