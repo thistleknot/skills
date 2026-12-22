@@ -39,8 +39,8 @@ Avoid brute-force `2^N` sweeps and blind backward elimination (cross-reference `
 
 ## 5. Compute Placement, Concurrency & Watchdogs
 
-- **Local first (`RTX 5000`, `--backend rust`):** Run `64K` screens and `512K`/`1M` RL & evals locally with `minimind_decode` (`concurrency=1`, `[gpu-excl]`) so parallel runs never skew `tok/s` or cause WDDM VRAM paging.
-- **Colab (`L4`/`A100` for `16M+` CPT/SFT only):** Reserve Colab L4/A100 for `16M+` parallel CPT/SFT (never multi-round RL on T4 `--backend hf`, which is CPU/kernel-launch bound).
+- **Local first (`RTX 5000`, `--backend rust`):** Run `64K` screens, `512K` Gate 2 (`R1..R3`), and the winning `1M` run (`CPT -> Mid-training -> SFT -> R1..R5 RL`) locally with `minimind_decode` (`concurrency=1`, `[gpu-excl]`) so parallel runs never skew `tok/s` or cause WDDM VRAM paging.
+- **Colab (`L4` or higher ONLY, never `T4`, for `16M+`):** After `1M` local completes, allocate Colab on **`L4` or higher** (`A100` -> `G4` -> `L4`; **never `T4`**) using phi backoff **`0m, 3m, 5m, 8m, 13m`** (give up if unavailable after `13m`). Run `16M` through **`CPT -> Mid-training -> SFT -> 5 steps of RL` (`R1..R5`)** under `deterministic-watchdog` (`21m, 34m, 55m, 89m` phi backoff) and push the `16M` model + eval metrics to Hugging Face (`HF_WRITE`, excluding `*.pt`/`training_state.pt`).
 - **Execution Driver (OpenCode first, harness fallback):** Drive implementation & diff-evolution steps through **OpenCode** (`C:\Users\user\models\launch-opencode-rl.bat` / `opencode run --standalone --auto`) guided by this skill; fall back to the active harness (`agy`/`codex`) only if OpenCode fails or stalls.
 - **Cross-referenced skills:**
   - `deterministic-watchdog`: Wrap every detached Colab or local training/eval stage in an EWMA mtime watchdog (kill on stall, resume from checkpoint).
