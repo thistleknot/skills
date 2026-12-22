@@ -37,6 +37,19 @@ Avoid brute-force `2^N` sweeps and blind backward elimination (cross-reference `
 - **Round 2 (Gate 2 — `512K` `R1..R3` F-1 Check):** Promote only the top `1–2` Gate-1 winners needing task F-1 or cross-task leakage checks to **`512K` (`25 TPP` CPT -> SFT -> up to `R1..R3` RL)** under provisional variant tags (`v12a`/`v12b`, never `v13` until all answers are in; `DEC-037`). Demote—never permanently freeze—losers when upstream context changes.
 - **Disposition:** Log every arm (`scale`, `axis`, `eval_protocol`, `F-*` IDs, `val_ntp`, `sft_target_nll`, `eos_rate`, `ACCEPT`/`REJECT`/`DEFER`) in `docs/references/features_tested.md` **and** log `LineageMeta` + `evaluate_gate1`/`evaluate_gate2` to MLflow (`sqlite:///mlflow.db`, experiment `minimind3_v2_ablation`).
 
+### Programmatic Time-Block Budgeting (RTX 5000 Observed)
+
+Before launching an overnight or bounded RSI session, estimate and slot ranked candidates into these four measured blocks so GPU work finishes cleanly before any operator handoff deadline (e.g., `06:00 AM PST` with a `15m` buffer):
+
+| Block | Scope & When Needed | Observed Time / Arm |
+|---|---|---:|
+| **Block A (`64K @ 10×`, `--skip-rl`)** | `arch` / `pipeline` judged by `val_ntp`, `sft_nll`, `EOS`, `tok/s` (no F-1 needed) | **`~8–10m`** |
+| **Block B (`512K` `25-TPP` CPT + SFT)** | `data` / format / leakage checks where SFT Macro-F1 suffices (shortcut without RL) | **`~62m`** (`40m` CPT + `22m` SFT) |
+| **Block C (`512K` CPT + SFT + `R1..R3` RL)** | Gate 2 F-1 + RL dynamics (`DEC-037`: routing/optimizer/RL changes) | **`~2h 25m`** |
+| **Block D (`1M` CPT-only, `--skip-sft --skip-rl`)** | Build `64K -> 256K -> 1M` `cpt_hf` base for `16M` Colab (`L4+`) handoff | **`~60–75m`** |
+
+Slot ranked candidates deterministically against the remaining clock budget (e.g. a `6h` RSI window fits `1 × Block C` + `~18–20 × Block A`, or `2 × Block B` + `~20–24 × Block A`, or `~32–36 × Block A`); never start a block whose observed wall time crosses the hard cutoff.
+
 ## 5. Compute Placement, Concurrency & Watchdogs
 
 - **Local first (`RTX 5000`, `--backend rust`):** Run `64K` screens, `512K` Gate 2 (`R1..R3`), and the winning `1M` run (`CPT -> Mid-training -> SFT -> R1..R5 RL`) locally with `minimind_decode` (`concurrency=1`, `[gpu-excl]`) so parallel runs never skew `tok/s` or cause WDDM VRAM paging.
