@@ -46,6 +46,13 @@ splitting it would require an unverified intermediate state. Create a smaller
 common prerequisite when multiple consumers genuinely require the same
 contract.
 
+Anchor the aggregate feature commits against the receiving target branch (`dev`
+or `test`) via the **functional diagram delta** (entity model and file topology)
+and the **system use case delta** (prior state to current state, inferred from
+prior state if missing). Verify that the code delta achieves just that use-case
+delta so work stays in a single focused diff set rather than churning on
+downstream artifacts to satisfy an imaging or test objective.
+
 ## Classify dependencies
 
 Use only dependencies supported by evidence:

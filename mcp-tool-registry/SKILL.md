@@ -193,6 +193,28 @@ TOOL_VERSION_PINS = {
 Breaking changes in a tool schema (renamed parameter, removed field) require a major
 version bump. Additive changes (new optional parameter) are minor.
 
+## Governed Discovery and Invocation
+
+For a registry spanning tools with different owners or permission scopes, discovery
+must not expose the full catalog and rely on the model to self-filter. Apply caller
+identity and current grants before ranking candidates. Return eligible tool IDs and
+short descriptions first; fetch the selected tool's full schema only when needed.
+
+Bind the schema lookup and invocation to an explicit active version. Re-check caller
+eligibility and that version at both boundaries: a grant or published contract may
+change after initial discovery. Validate arguments, resource scope, and quotas before
+dispatch. A cached schema is advisory and does not replace invocation-time checks.
+
+Protected writes use an independent approval record bound to the requested operation,
+arguments, identity, and tool version. Record a trace or execution ID and state changes
+before dispatch, then persist the outcome. If the downstream result is uncertain, query
+the downstream receipt or idempotency ledger before retrying; a timeout does not prove
+that a write failed. Keep ordinary read retries bounded by a deadline and circuit state.
+
+This gateway pattern applies when implementing a runtime registry. A local harness
+adapter that only projects MCP configuration should preserve its narrower role and
+must not claim to enforce runtime authorization, approval, or receipt reconciliation.
+
 ---
 
 ## Convergence: MCP as Universal Standard

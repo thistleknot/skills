@@ -192,6 +192,7 @@ When you can't write the packet upfront (structure only emerges through executio
 - **Cheapest sufficient first.** Escalate only when a concrete bottleneck justifies it.
 - **Surgeon rule for aider.** One packet, one file, one concern. If the packet touches three files, it's three aider calls.
 - **Critic independence.** Reflection only works when the critic can disagree. If the same model generates and critiques, add a framing layer or use a different model.
+- **Claim-overlap pruning (Agensh `adaptive_n_agent` pattern).** When running parallel workers on open-ended or sharded tasks, compare each new `CLAIM` against active and completed peer claims; if overlap is `large` or `complete` (and the claimer did not originate the work), stop/retire the duplicate worker without replacement so team size shrinks to the actual work.
 - **No double duties.** If a role would immediately pass a task to the next role without adding value, skip it.
 - **Use `agentic-design-patterns`** for the full decision tree detail and LangGraph contract.
 - **Use `agentic-harness`** when the problem is harness coherence, legality, or self-repair.

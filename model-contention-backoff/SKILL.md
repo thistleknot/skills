@@ -1,8 +1,9 @@
 ---
 name: model-contention-backoff
 description: >
-  Coordinate retries against a contended local or shared model service with a
-  Fibonacci-like wait schedule, immediate dispatch after availability, and a
+  Coordinate retries and mutual exclusion against a contended local or shared model
+  service using a fail-closed semaphore and a Fibonacci/phi-based wait schedule
+  (21, 34, 54, 89, 144, 233, 377s), immediate dispatch after availability, and a
   bounded retry window. Triggers on explicit busy/queue-full signals or verified
   competing work; excludes slow or hung generations without contention evidence.
 metadata:
@@ -20,8 +21,8 @@ A shared model server or compute device may be occupied by another request. Repe
 ## Steps
 
 1. **Confirm contention.** Use an explicit server busy/queue-full response, active request/queue state, or direct evidence of competing work. A loaded model, GPU utilization by itself, or a slow response does not establish contention. If the request is merely slow or silent, use the timeout/hang procedure instead.
-2. **Keep the work single-flight.** Do not resubmit a generation while its prior request may still be running. If the server exposes a safe readiness/status probe, poll that; otherwise retry only after a definitive retryable contention response and only when the request is safe to retry.
-3. **Wait using the requested Fibonacci-like schedule.** For consecutive confirmed contention observations, use delays of 21, 34, 54, 89, 144, 233, then 377 seconds; cap subsequent delays at 377 seconds. Respect a server-provided longer `Retry-After` only when the caller's total wait budget permits it.
+2. **Acquire a fail-closed semaphore (single-flight mutual exclusion).** Before dispatching to a shared local GPU/model server (e.g., Ollama, local HF cross-encoder), acquire a cross-process lock/semaphore (with PID + start-time/heartbeat metadata) so concurrent sessions or subagents do not stampede VRAM/CPU. Never resubmit a generation while its prior request may still be running. A semaphore timeout **fails closed** (aborts the wait; it never grants permission to start). If no semaphore is held and the server exposes a safe readiness/status probe, poll that; otherwise retry only after a definitive retryable contention response and only when the request is safe to retry.
+3. **Wait using the phi-based / Fibonacci schedule (`21, 34, 54, 89, 144, 233, 377`s).** For consecutive confirmed contention observations (occupied semaphore or busy/queue-full response), use delays of 21, 34, 54, 89, 144, 233, then 377 seconds (approx. $\phi \approx 1.618\times$ scaling); cap subsequent delays at 377 seconds. Respect a server-provided longer `Retry-After` only when the caller's total wait budget permits it.
    For multiple independent clients polling the same service, add bounded jitter or use the service's built-in retry policy to avoid synchronized retry bursts. Keep a single operator-managed queue on the specified deterministic schedule.
 4. **Dispatch on success.** If capacity is confirmed after any delay, immediately dispatch the queued request. Reset the contention cursor to 21 seconds for a later contention episode. Specifically, a successful availability check after the 233-second interval means the next queued request is immediate; do not wait 377 seconds first. If the 233-second check still reports contention, the next delay is 377 seconds.
 5. **Bound the episode.** Stop when the caller's time budget expires; do not silently extend it. For a 15-minute budget, clip the final delay to the remaining time and report that contention persisted at the deadline. Preserve the next interval cursor if the same episode is deliberately resumed; reset only after a confirmed successful dispatch or when starting a new independent episode.

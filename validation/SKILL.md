@@ -11,6 +11,9 @@ Doesn't count until it runs successfully. Did you actually look at the layer out
 
 Get predecessors working before moving to later stages. When all changes settle: run the full pipeline, archive each artifact, output each layer's inputs and outputs for visual inspection.
 
+- **Pair appearance with behavior:** Visual/UI proof (e.g., a screenshot of a filled form) establishes layout state, not submission, persistence, or business-logic correctness — pair it with assertions, traces, or recorded outcomes.
+- **State coverage gaps explicitly:** Zero reproducible issues is valid only for the tested scope; always list remaining untested paths or environments.
+
 ## Assert Strategy
 - Assert at data checkpoints within the pipeline — not just end-to-end
 - Asserts expressed using variables of the feature being validated

@@ -1,5 +1,5 @@
 ---
-name: lora-rank-bit-sizing
+name: lora-rank
 description: Estimate minimum LoRA rank and decide between LoRA and full fine-tuning using information-theoretic bit sizing (dataset surprise in bits under the base model vs. adapter bit capacity). Use when choosing LoRA rank, avoiding rank sweeps, estimating adapter memory/capacity, or deciding when LoRA is insufficient versus full fine-tuning.
 ---
 

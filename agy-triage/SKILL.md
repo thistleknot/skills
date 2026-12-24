@@ -1,3 +1,8 @@
+---
+name: agy-triage
+description: Triage a Google Antigravity CLI conversation from its on-disk SQLite protobuf store. Use when diagnosing a dead, stuck, or failed Antigravity CLI session or inspecting conversation steps.
+---
+
 # agy-triage
 
 Triage a Google Antigravity CLI conversation from its on-disk store. Trigger on: "triage that agy conversation", "antigravity conversation", "agy --conversation=<id>", "what happened in that antigravity session", or any request to diagnose a dead/stuck Antigravity CLI session.

@@ -346,6 +346,17 @@ Last-write-wins is **banned** for status fields.
 
 ---
 
+## Shared Context Board Hygiene (Agensh Pattern)
+
+When parallel workers share an append-only context board or progress log, keep snapshots compact and evidence-gated:
+
+- **Bounded-gist schema:** Cap short typed entries (`FACT`, `OBSERVED`, `FAIL`, `CLAIM` ≤ 100 chars; `PATCH_SUMMARY`, `SUGGESTION` ≤ 300 chars) and store long traces or diffs in an optional `detail` blob (≤ 1 MiB).
+- **Lazy `G<n>` unfold:** Deliver only compact gists in turn-start snapshots; workers unfold full `detail` by handle (`G<n>`) only when relevant to their active task.
+- **Anchor deduplication & claim expiry:** Fold identical notes or matching `(file, symbol|line|test)` / `(error, anchor)` pairs `(x2)` in the live view; expire stale `CLAIM` entries (e.g., 1 h TTL) from live reads while retaining history for grep.
+- **Placeholder-evidence rejection:** Reject `PATCH_SUMMARY` or `SUGGESTION` entries that omit `evidence=` or use placeholders (`tbd`, `pending`, `unverified`).
+
+---
+
 ## Evidence
 
 - Claude Code multi-agent (Anthropic, 2025): orchestrator + parallel subagents; context window partitioning

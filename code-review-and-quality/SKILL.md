@@ -381,6 +381,8 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 - A bespoke helper that duplicates an existing canonical one, or feature logic placed in a shared module
 - A bulk "bump dependencies" PR with no changelog review and no per-package isolation
 - A lockfile change that's hand-edited, uncommitted, or merged without reviewing its diff
+- A bug-fix diff that refactors untouched neighbors, adds speculative config flags, or adds annotations/docstrings to unchanged lines ("while I'm here" scope creep)
+- A complex first-pass implementation returning "zero issues found" or an unverified perfect rating without cited test/artifact evidence (treat as a red flag; default to `NEEDS WORK` until proven)
 
 ## Verification
 

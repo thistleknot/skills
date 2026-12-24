@@ -96,19 +96,24 @@ Before pushing to dev or main, verify:
    git status
    ```
 
-3. **Checklist for each change:**
+3. **Evaluate functional diagram & system use case delta (for MRs into `dev` or `test`):**
+   - Associate the MR with **functional diagram changes** — the delta in **entity model** and **file topology** — between the **aggregate state of the commits (as a feature)** and the **target branch receiving the MR (`dev` or `test`)**.
+   - Rather than looking only at downstream code, evaluate the **system use case delta** between the prior state and the current state (inferring one from the prior state if missing), and compare the code delta against whether it achieves **just that**.
+   - Purpose: avoid churn from iterating on downstream artifacts until an imaging/test objective is met, keep changes focused on a single diff set, and anchor changes within that space for the intended feature objective.
+
+4. **Checklist for each change:**
    - Does the diff show ONLY intentional changes for this task?
    - Are there unexpected deletions or overwrites?
    - Did you modify files you shouldn't have touched?
    - Are there new junk files (*.pyc, __pycache__, .DS_Store, etc.)?
 
-4. **Run validation if applicable:**
+5. **Run validation if applicable:**
    ```bash
    python -m py_compile <all-python-files>  # Syntax check
    git diff --check                          # Trailing whitespace check
    ```
 
-5. **If anything is wrong, revert before pushing:**
+6. **If anything is wrong, revert before pushing:**
    ```bash
    git reset --hard <last-known-working-commit>
    # Start over or ask user

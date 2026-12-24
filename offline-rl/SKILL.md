@@ -1,3 +1,8 @@
+---
+name: offline-rl
+description: Off-policy offline reinforcement learning pipeline for training a student model from stored teacher rollouts with importance weighting and effective-sample-size gating.
+---
+
 ```mermaid
 flowchart TB
     subgraph A["Pipeline A: Generate and score experience"]

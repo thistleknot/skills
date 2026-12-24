@@ -29,7 +29,7 @@ If the user has no id, run `list` and show them recent sessions.
 **1. Extract and chunk** (cheap, no model calls):
 
 ```bash
-python ~/.claude/skills/session-recap/scripts/session_extract.py extract <session_id>
+python ~/.skills/session-recap/scripts/session_extract.py extract <session_id>
 ```
 
 Options: `--chunk-chars` (default 60000, ~15k tokens per chunk),
