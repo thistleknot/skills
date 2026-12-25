@@ -2,7 +2,7 @@
 name: local-llm-harness-wiring
 description: Wire local Ollama models into agent harnesses (pi, opencode, hermes, open-webui) reliably, optionally behind a LiteLLM gateway. Use when a local model "works in one harness but not another", reasoning shows up in the wrong field or leaks <think>, tool-calls/roles misbehave, you're standing up a LiteLLM proxy in front of Ollama, or you're debugging a local-model harness that hangs / times out / produces nothing. Encodes both the connection paradigm and the debugging traps that masquerade as model bugs.
 status: active
-last_validated: 2026-06-30
+last_validated: 2026-12-25
 supersedes: []
 validation_method: session
 ---
@@ -55,6 +55,7 @@ These are why this skill exists. Each cost real hours.
    - *Compute starvation* (e.g. a training run owns the GPU) → request times out with **zero tokens AND no completion in the proxy log**. Not a bug — wait or free the GPU.
 5. **Verify model inventory; don't assume family symmetry.** There may be no `2b` of the family you want (`qwen3.5-reasoning-oc` / `qwopus-coder-oc` were 4b/9b only), and `qwen3.5-oc:2b` (general) ≠ `qwen3-vl:2b` (vision). `ollama list` before designing around a size tier.
 6. **Reasoning models make poor budget-limited subagents.** As a delegated `coder` subagent, a reasoning model spends its token budget *thinking* and never emits the `write` tool call → returns a plan or empty output, no file. The same model works fine driven **directly** with room to run. Give subagents a non-reasoning model or a large budget, and always verify the delegated artifact.
+   - **Mechanism (measured in `rl_harness_proxy` / `dspy.ReAct`):** the reasoning-model budget is spent inside the `reasoning` field while `message.content` stays `null`, so a small `max_tokens` (16–64) `OK` smoke check or structured JSON step breaks JSON/ReAct parsers. Fix: disable thinking via the provider's native knob — `chat_template_kwargs: {"enable_thinking": false}` on **NVIDIA NIM / vLLM / SGLang** (warning: sending `reasoning: {"effort": "none"}` to NVIDIA NIM `qwen/qwen4-35b-a3b` returns a misleading `HTTP 422: input rejected by content safety screening`), `reasoning: {"effort": "none"}` on **OpenRouter**, or budget `max_tokens >= 512`. (AHA-20261224-002)
 
 ## Quick diagnostic order
 1. Curl the raw endpoint (`/api/chat` and `/v1`) outside any harness — does the model answer? where's the reasoning?
