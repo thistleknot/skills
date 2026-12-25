@@ -99,3 +99,9 @@ In PowerShell:
    ```bat
    C:\Users\user\py310\Scripts\python.exe C:\Users\user\Documents\dev\rl_harness_proxy\scripts\run_qwen4_opencode_rl.py --train
    ```
+
+## RSI Execution Hygiene (Headless AlphaEvolve / Autoresearch Runs)
+
+- **First-lines config & ETA guard:** On the first 1–2 progress lines of any training or eval command, verify exact step count, effective batch (`grad_accum`), active regularization logs (non-zero when enabled), and observed ETA; kill and fix misconfigurations immediately instead of burning GPU time.
+- **Parity & infra-fault separation (`harness_router.db` hygiene):** Verify train-vs-eval backend parity (`>= 4` inputs, zero silently ignored fields) before recording a candidate regression. Never record HTTP `503` capacity errors, OOMs, or broken-instrument runs as `verified_win=0` negative trajectories — tag them `NOT TESTED` and apply Fibonacci backoff so downstream RL consolidation is not poisoned by infra noise.
+- **Stage-split fallback:** When cloud GPU allocation returns `503`, pivot headless OpenCode RSI to local isolated checks (`64K` screens, cached-base SFT isolation, or lightweight local post-training on cached `midtrain_hf` checkpoints) instead of stalling idle.

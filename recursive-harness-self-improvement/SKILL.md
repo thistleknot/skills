@@ -183,7 +183,7 @@ Gate every candidate edit in this order. A failed gate is a finding, not a retry
 
 1. Change contract: component, target failure class, mechanism, predicted fixes and breaks, preserved invariants, falsifier, rollback command. No contract, no run.
 2. Validity: every battery item returns non-empty output with no error. Otherwise the round is NOT TESTED.
-3. Activation: the edit fired on target items. Otherwise NOT TESTED.
+3. Activation: the edit fired on target items. Otherwise NOT TESTED. Require runtime/backend consumer parity: every mutated field, weight, or hook is actually executed by the evaluated runtime with zero silent no-ops; missing backend support or HTTP `503`/infra faults record `NOT TESTED` and are excluded from `rejects.jsonl`.
 4. Target held-in: fixes ≥5 with 0 breaks, or fixes ≥7 with ≤1 break, AND net fixes above the A/A noise band. Why these bars: at n=8 a paired sign test gives 4-0 p=0.0625 (cannot pass), 5-0 p=0.031, 7-1 p=0.035.
 5. Guard classes: breaks ≤ their A/A band.
 6. Gate-only held-out: net ≥0 and drop no larger than its A/A band. Never shown to the proposer. Passing it is not certification: one round, 4 items.
@@ -197,3 +197,5 @@ Memory-stage edits (retrieval, scoping, consolidation, session-start recall) use
 Payoff is contested. One matched-budget study found harness evolution did not beat parallel sampling without unit-test feedback. Read `C:\Users\user\.skills\auto-research\SKILL.md` (Counter-evidence) before claiming any gain.
 
 Evaluator lock: the battery and checkers are hashed. Results with different hashes are never compared. Winners are re-run each round, not compared to remembered numbers.
+
+No unbeaten version promotion: NEVER mint or promote a new version (`vN+1`) over prior versions (`v1..vN`) unless the candidate strictly beats the active best version on the locked evaluator above the noise band without regressing held-out, format, or safety gates. Until beaten, keep the prior winner (`vN`) active and tag experimental candidates provisionally (`vN_cand` / `vNa`). For ML architecture/pipeline RSI, pair `(Concept, Code, Eval)` via `triz-neat-methods`.

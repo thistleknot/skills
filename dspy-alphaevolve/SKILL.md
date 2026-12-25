@@ -31,6 +31,7 @@ Evolve prompts, DSPy signatures, and structured inference pipelines by combining
 2. **Hard Deterministic Correctness Floor (0 Judge Calls):**
    - Run all `10` variants on a pinned input battery (with fixed seeds/inputs).
    - Reject immediately—before spending any judge calls—if a variant fails deterministic checks: schema validity, abstention calibration on sparse inputs, attribution/mediation rules, or held-out quantitative floors (e.g., Brier score / accuracy).
+   - **Production-path parity check:** Ensure the deterministic floor executes the exact downstream runtime and field contract (no silently dropped fields, adapters, or schema flags between prompt eval and production); missing consumer support or provider/judge HTTP `503`/timeout faults record **`NOT TESTED`**, NEVER candidate rejection.
 
 3. **Position-Bias-Controlled Judge Tournament (`3×` Randomized Orderings):**
    - Package the surviving outputs together under anonymized labels (`Candidate_A`, `Candidate_B`, ...) and present the bundle to the stakeholder judge (e.g., `gpt-6.3-astra`) in **3 independent randomized orderings** (`3` judge calls per generation, not `N × 3`).
@@ -39,6 +40,7 @@ Evolve prompts, DSPy signatures, and structured inference pipelines by combining
 
 4. **Critique-Driven Next Generation (Bounded):**
    - If no candidate satisfies the judge's requirements, extract the judge's stated defects and feed them directly to the cheap rephraser to produce `10` targeted mutations.
+   - **Per-slice critique preservation:** Track per-slice pass vectors alongside overall tournament rank so partial-slice strengths feed cross-candidate recombination in the next generation rather than being erased by aggregate averages. Tag HTTP `503`/timeout failures as `NOT TESTED` and exclude them from negative critiques.
    - Bound the loop (e.g., max `3` generations, `< 15 min` total) and log each generation's survivors, order-consistency, and disposition.
 
 ## Anti-Patterns
@@ -46,3 +48,5 @@ Evolve prompts, DSPy signatures, and structured inference pipelines by combining
 - **Judging unvalidated outputs:** Never pay for LLM-as-a-judge calls on candidates that fail deterministic schema, abstention, or held-out checks.
 - **Uncontrolled single-order ranking:** Never pick a winner from one fixed presentation order when comparing ≥ 2 candidates; always randomize order across ≥ 3 calls unless order invariance is already established.
 - **Prompt-patching schema gaps:** If the judge rejects outputs for missing fields or wrong data semantics, update the schema/spec (`dspy-optimize`) instead of mutating the prompt.
+- **Rejecting on unverified downstream paths:** Never log a prompt/module as failed if the eval harness silently drops a required field, flag, or adapter relative to production (`NOT TESTED`).
+- **Conflating infra `503`s with candidate quality:** Never feed provider/judge HTTP `503` or timeout errors back to the rephraser as negative critiques (`NOT TESTED` + backoff instead).

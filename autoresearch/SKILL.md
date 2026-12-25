@@ -7,7 +7,7 @@ description: >
   each gain. Inspired by Karpathy's autoresearch pattern. Distinct from
   deep-research (web evidence) and react-agent (task execution).
 status: active
-last_validated: 2026-04-28
+last_validated: 2026-12-25
 supersedes: []
 validation_method: session
 ---
@@ -66,6 +66,18 @@ define(objective, scorer, initial_state)
 | Score ≥ `target_score` | When a threshold is known |
 | Budget exhausted (time / iterations / cost) | Always as a backstop |
 | Improvement rate < `theta` per last N steps | Diminishing returns detection |
+
+### Strict Promotion / Version-Bump Gate
+
+- **Never promote on a tie, unverified run, or within-noise fluctuation:** A candidate only replaces the active baseline (`best_score`) or earns a new version tag (`vN+1`) when `delta > noise_band` (statistically significant improvement on the pinned evaluator with zero format/safety regressions).
+- **Provisional tags until beaten:** Untested or non-winning candidates MUST keep provisional tags (`vN_cand`, `vNa`) and leave the prior winning version (`vN`) as the active baseline.
+- **TRIZ-NEAT method proposals:** For architectural/pipeline search, pair each proposal with a `triz-neat-methods` `(Concept, Code, Eval)` record separating structural loop/block genes from field values, and consult the `CLOSED` reject log before proposing.
+
+### Pragmatic Loop Hardening (Parity, Pinpointing & Admixture)
+
+- **Scorer / backend parity gate (fail closed):** Verify any fast eval/rollout backend matches the training forward pass (`>= 4` inputs, `max_abs_diff <= 1e-2`, zero silently ignored params or capacity-drop mismatches) before recording a negative delta. A broken instrument or HTTP `503`/infra outage is **`NOT TESTED`**, NEVER `DISCARD` or `REJECT`.
+- **Stage pinpointing & first-lines guard:** Log intermediate-stage scores (`CPT -> Midtrain -> SFT -> RL`) plus failure-mode histograms (`EOS top-1`, repetition loops, router share) so the earliest broken stage is isolated cheaply. Check step count, effective batch (`grad_accum`), active regularization terms, and ETA on the first 1–2 progress lines; kill misconfigurations immediately. Re-center coupled LR/regularization after structural mutations that change update frequency.
+- **Multi-slice archive & admixture recombination:** Persist per-slice metric vectors alongside the scalar `best_score` so isolated slice wins are not lost to aggregate averaging, and periodically recombine complementary proven changes from separate lineages rather than single-lineage hill climbing.
 
 ---
 
@@ -280,6 +292,9 @@ The key insight: the proposer learns from the change log. Each iteration's ratio
 | No patience / budget cap | Always set both; add wall-clock cap as backstop |
 | Discarding the change log | The log IS the research; always persist it |
 | Running proposer with no log context | Pass last 5 accepted changes — proposer needs to know what worked |
+| Rejecting a candidate on an unverified fast backend | Run a `>= 4`-input train-vs-eval parity check (`max_abs_diff <= 1e-2`); mark unverified/broken-instrument or `503` runs `NOT TESTED` |
+| Blindly tuning final stage or skipping first-lines check | Score intermediate checkpoints + failure histograms and verify step count, `grad_accum`, active reg, and ETA on the first 1–2 lines |
+| Single-lineage hill climbing on a scalar only | Log per-slice metric vectors and run explicit cross-lineage admixture rounds across complementary winners |
 
 ---
 

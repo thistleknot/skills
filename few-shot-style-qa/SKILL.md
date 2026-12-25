@@ -22,9 +22,13 @@ Converge an entire visual dimension (units, buildings, wonders, advances, govern
    - **Pass 1:** Re-style remaining stock/non-generated dimensions (e.g., `Governments`, legacy `Buildings`/`Wonders`, and the top `12–20` style-outlier units) against the `20`-sample generated sheet.
    - **Pass 2 & Pass 3:** Sample `20` random generated assets from the newly upgraded pool and harmonize the next `20`-asset batch per pass until the entire sheet shares one cohesive lighting, contrast, and painterly finish.
    - Never exceed ~25–30 calls per batch (`~20–24s` each on Quadro P5200 -> `~9–11 min` per pass).
-5. **Scale Normalization + Exterior & Interior Edge Defringing:**
+5. **Scale Normalization + Safe Border-Connected Edge Defringing:**
    - Normalize foreground bounding boxes per size class (e.g., `0.66` vertical fill for small creatures like goblins/dwarves/sprites, `0.72` for slender humanoids, `0.84` for standard/mounted/giant units, width-clamped `<= 0.78`).
-   - Clean gray anti-aliased halos **everywhere near any black/cutout edge** (both exterior borders AND interior gaps between legs/arms/weapons) by seeding pure/near-black pixels (`max <= 16`) everywhere and running 2–3 conservative `1px` edge passes (`sat <= 16`, with a lower `max <= 48` threshold for monochrome dark-armor sprites).
-6. **Verify visually after every pass:**
+   - **NEVER seed interior dark pixels (`max <= 16`) globally** or erode high-value grey (`> 135`) across multiple passes — that eats holes through dark armor, wings, and shadows. Flood-fill ONLY from the 4 corners (`border-connected`), strip at most `1–2px` of low-saturation outer fringe (`sat <= 14`) directly adjacent to that border-connected background, and only clean enclosed background pockets via an explicit alpha mask + `img2img` composite.
+6. **Style Tagging + Pareto + 95% PCA Convergence Gate:**
+   - Compute per-asset style features (texture/edge density, saturation/value spread, local contrast, coverage — avoiding raw brightness bias so dark-armored and light-armored units in the same painterly style cluster together) and derive a `style` tag for each asset.
+   - Sync `style`, `style_pca_dist`, `style_pca_delta_pct`, and `style_status` into the dimension Excel workbook (`mom_dimension_inventory.xlsx`).
+   - Plot the **style Pareto chart** with probabilities, select the **top-N** cohesive styles, fit **95%-variance PCA** on the top-N core, set the **95% PCA boundary (`r95`)**, and **recast** any non-item asset scoring **`>= 10%` delta** past `r95` via Klein-9B anchored on the top-N style sheet until the dimension converges onto one holistic style.
+7. **Verify visually after every pass:**
    - Rebuild sprites (`tools/build_sprites.py` where `.SPR` map tokens apply) and contact sheets (`tools/dimension_sheets.py`).
    - Inspect the regenerated PNG contact sheets directly (`read_file`) before starting the next pass or committing.

@@ -8,7 +8,7 @@ description: >
   from scratch.
 metadata:
   status: active
-  last_validated: 2026-12-15
+  last_validated: 2026-12-25
   validation_method: session
 ---
 
@@ -44,9 +44,11 @@ Before running the optimization loop, ensure the workspace has:
 
 - **Upstream -> Downstream:** Spec/Ecore edits flow through `pyecoregen` -> `pi` diff edits -> `pytest` verification.
 - **Downstream -> Upstream:** When a runtime or NLI gate exposes a contract gap (e.g., unconstrained free text failing copula NLI), backfill `entity_model.md` / `file_ontology.md` / `UC-*.md` / `.ecore` first rather than piling on prompt-only patches.
+- **End-to-End Consumer Parity:** Whenever Tier 3 introduces a new config, schema, or model field, enumerate and verify every downstream consumer (train, export, fast inference backend, eval) either implements it or fails closed — silent no-op consumers invalidate downstream metrics (`NOT TESTED`, never `REJECTED`).
 
 ## Dead Ends — Do Not Use
 
 - **Monolithic full-file DSPy rewrites:** Blows context, drops existing invariants, and creates `0.0` optimization cliffs.
 - **Unconstrained free-text fields in strict NLI slots:** Enforce atomic single-clause descriptors (e.g. `<= 5` words, no `;`) at the schema boundary before NLI.
 - **Binary-only optimization metrics:** Causes `Bootstrapped 0 full traces` during DSPy compilation; separate shaped optimization metrics from binary acceptance gates.
+- **Silently ignored fields in fast inference/eval backends:** Adding a field to training/export without implementing or failing closed in the fast rollout/eval backend creates fake regressions; verify parity on `>= 4` inputs before trusting any delta.
