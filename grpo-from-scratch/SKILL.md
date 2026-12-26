@@ -176,6 +176,8 @@ Explicitly reward proper formatting:
 | training loop | TRL's GRPOTrainer.train() |
 | frac_reward_zero_std | logged per round for diagnostic |
 
+> **Verified-anchor sampling (AHA-20261225-003):** Inject one verified anchor per rollout group — the standing sampling scheme, verified rewards as the baseline every rollout is compared against. Double-check verified rewards independently via a router-LLM pass. Partial credit: outputs that are "supported but not succinct" score 0.5, not 0/1.
+
 ## Key Lessons from the Book
 
 1. Start with a SMALL model and dataset to validate the pipeline before scaling

@@ -58,6 +58,7 @@ This uses full-trajectory importance sampling as the simplest explicit formulati
 - Behavior sampling covers every sequence to which the student assigns positive probability.
 - Preserve unsuccessful rollouts; correctness filtering would change the sampling distribution.
 - Use a finite horizon and a declared ending rule.
+- When translating another harness's conversation logs (agy, Claude, Codex) into RL training data for the target harness, treat the translation layer as a filter: drop or flag trajectories that invoke tools unavailable in the target harness — training on those teaches actions that cannot execute there. (AHA-20261224-020)
 
 Coverage and correct behavior probabilities are necessary for this importance-sampling formulation. [empirical:cited: Sutton & Barto, 2018]
 
